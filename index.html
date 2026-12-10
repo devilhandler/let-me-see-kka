@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Visual KKA</title>
+<meta name="claude:search" content="Visualisator algoritma kecerdasan artifisial untuk belajar ujian: tulis kode atau definisi soal di panel kiri, lalu lihat algoritmanya berjalan langkah demi langkah di panel kanan. Mencakup CSP (backtracking, forward checking, AC-3, MRV, LCV), minimax dan alpha-beta pruning, forward chaining, konversi CNF, unifikasi, resolusi, tabel kebenaran, dan logika fuzzy Mamdani, Sugeno, Tsukamoto. Mirip editor graf online dengan pemutar langkah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab notebook for exam prep, precise and calm
+   IDEA: an online graph editor — code on the left, the living graph on the right
+   PICTURE: the algorithm itself, drawn large, stepping on command
+   COLOUR and TYPE: ice ground, ink, one hot pink for "the step happening now"; Space Grotesk + Inter + JetBrains Mono
+   LAYOUT: tabs per topic, two panes, player bar over the figure, step log below */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e3f2f7);--mute:light-dark(#4b6a76,#8fb3c0);--line:light-dark(#bfdde8,#1d4a5a);--soft:light-dark(#eef8fb,#0f3949);--acc:#ff2e7e;--ok:light-dark(#1f8a5b,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:22px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:600;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;border-radius:12px 12px 0 0;border-bottom:0;min-height:46px;font-weight:600;padding:0 16px;background:transparent}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--acc)}
+</style>
+<header class="top">
+  <div><h1>Lab Visual KKA</h1><p>Tulis definisi soal di kiri, lihat algoritmanya berjalan langkah demi langkah di kanan. Semua materi EAS: CSP, Adversarial Search, Logika PL &amp; FOL, Fuzzy.</p></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="csp" role="tab">CSP</button>
+    <button data-tab="minimax" role="tab">Minimax &amp; α-β</button>
+    <button data-tab="logika" role="tab">Logika PL &amp; FOL</button>
+    <button data-tab="fuzzy" role="tab">Fuzzy</button>
+  </nav>
+</header>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;padding:0 max(4vw,16px) 32px}
+.pane{background:var(--panel);border-radius:0 16px 16px 16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.right{border-radius:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.ed{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);height:min(460px,60vh)}
+.gut{padding:12px 8px;text-align:right;color:var(--mute);font:13px/1.6 "JetBrains Mono",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:38px;opacity:.7}
+#code{flex:1;border:0;resize:none;background:transparent;padding:12px;font:14px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow:auto;tab-size:2}
+#code:focus-visible{outline:none}
+.cw{position:relative;flex:1;display:flex;min-width:0}#code{position:relative;z-index:1}#hl{position:absolute;inset:0;overflow:hidden;pointer-events:none}#hli{position:absolute;left:0;right:0;top:0;will-change:transform}
+.bar{position:absolute;left:0;right:0;height:22.4px;border-radius:3px}.bar.s{background:rgba(255,46,126,.22);box-shadow:inset 4px 0 #ff2e7e}.bar.m{background:rgba(255,46,126,.10);box-shadow:inset 4px 0 rgba(255,46,126,.45)}.bar.h{background:rgba(62,99,221,.12);box-shadow:inset 4px 0 #3e63dd}
+.leg{font-size:12.5px;color:var(--mute);margin:4px 0 0}.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#err{color:var(--acc);font-size:14px;font-weight:500;white-space:pre-wrap}#st{color:var(--mute);font-size:14px}
+.outp{margin:4px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font:13px/1.5 "JetBrains Mono",monospace;max-height:160px;overflow:auto;white-space:pre-wrap}
+.lg{display:flex;flex-wrap:wrap;gap:2px 12px;font:500 12.5px Inter,sans-serif;margin-bottom:2px}.api{margin-bottom:8px}.api summary{cursor:pointer;font-weight:600;min-height:32px}
+.notes summary{cursor:pointer;font-weight:600;min-height:32px}
+.notes{font-size:14.5px;border-top:1px solid var(--line);padding-top:8px}
+.notes ul{padding-left:18px;margin:6px 0}.notes li{margin:3px 0}
+.notes table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+.notes th,.notes td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.notes code,.msg code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.pane{border-radius:16px}}
+</style>
+<main class="wrap">
+  <section class="pane left">
+    <div class="row"><label>Input <select id="mode"><option value="def">Definisi soal</option><option value="py">Kode Python</option><option value="c">Kode C</option></select></label><label>Contoh <select id="preset"></select></label><span id="opts" class="row"></span></div>
+    <div class="ed"><div class="gut" id="gut">1</div><div class="cw"><div id="hl"><div id="hli"></div></div><textarea id="code" spellcheck="false" aria-label="Editor kode"></textarea></div></div>
+    <div class="row"><button id="run" class="pri">Jalankan (Ctrl+Enter)</button><span id="st" role="status"></span><span id="err" role="status"></span></div>
+    <details class="notes" open><summary>Catatan teori untuk cheat sheet</summary><div id="notesBody"></div></details>
+  </section>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button{min-width:44px;font-weight:600}
+.bar input[type=range]{flex:1 1 160px;accent-color:var(--acc);min-height:40px}
+#cnt{font:500 14px "JetBrains Mono",monospace;color:var(--mute);min-width:70px;text-align:right}
+.msg{background:var(--soft);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:15.5px;min-height:48px;white-space:pre-wrap}
+.msg.good{border-color:var(--ok)}
+.viz{overflow:auto;min-height:340px;border:1px solid var(--line);border-radius:12px;padding:8px}
+.viz svg{display:block;margin:auto}
+.log{position:relative;max-height:190px;overflow:auto;margin:0;padding:6px 6px 6px 40px;font:13px/1.5 "JetBrains Mono",monospace;color:var(--mute);border:1px solid var(--line);border-radius:12px}
+.log li{cursor:pointer;padding:2px 4px;border-radius:4px}.log li.on{background:var(--acc);color:#fff}
+#extra:empty{display:none}
+#extra{display:flex;flex-wrap:wrap;gap:10px 22px}
+#extra label{display:flex;gap:8px;align-items:center;font-size:14px;flex:1 1 220px}
+#extra input{flex:1;accent-color:var(--acc);min-height:40px}
+#extra b{font:500 14px "JetBrains Mono",monospace;min-width:52px}
+/* svg */
+.e{stroke:var(--mute);stroke-width:2.2;fill:none}.e.gl{stroke-dasharray:3 5}.e.hl{stroke:var(--acc);stroke-width:5}.e.pr{stroke-dasharray:6 6;opacity:.3}
+.nd{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}.nd.cur{stroke:var(--acc);stroke-width:6}.nd.bad{stroke:#e5484d;stroke-width:6;stroke-dasharray:6 4}
+.nd.dim{opacity:.28}.nd.ok{fill:var(--ok);stroke:var(--ok)}.nd.ag{stroke:var(--acc);stroke-dasharray:5 4}
+.tx{fill:var(--ink);font:600 16px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+.tx.w{fill:#fff}.tx.s{font:500 12.5px "JetBrains Mono",monospace;fill:var(--mute)}.tx.m{font:500 13.5px "JetBrains Mono",monospace}
+.tx.a{fill:var(--acc)}.ct{fill:#fff;font:600 11px Inter;text-anchor:middle;dominant-baseline:central}
+.xl{stroke:var(--ink);stroke-width:2}
+.ax{stroke:var(--mute);stroke-width:1}.mfl{fill:none;stroke-width:2.4}.mfl.dash{stroke-dasharray:5 4;opacity:.6}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.plots figure{margin:0}.plots figcaption{font:600 14px Inter;margin-bottom:2px}
+.plot{width:100%;height:auto;display:block}
+table.t{border-collapse:collapse;font:13.5px "JetBrains Mono",monospace;margin:10px auto;width:100%}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:center}
+table.t tr.on td{outline:2px solid var(--acc);outline-offset:-2px}table.t tr.kb td{background:color-mix(in srgb,var(--ok) 18%,transparent)}table.t tr.bad td{background:color-mix(in srgb,#e5484d 25%,transparent)}
+table.t td.l{text-align:left}
+.bars{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;min-width:80px}.bars i{display:block;height:100%;background:var(--acc)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.steps span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}.steps span.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{font:13px "JetBrains Mono",monospace;padding:4px 9px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}.chips span.u{border-color:var(--acc);color:var(--acc)}
+.big{font:600 clamp(22px,3vw,30px) "Space Grotesk",Inter,sans-serif;margin:8px 0}
+.sub{font-size:13px;color:var(--mute)}
+</style>
+  <section class="pane right">
+    <div class="bar">
+      <button id="bFirst" title="Langkah pertama" aria-label="Langkah pertama">«</button>
+      <button id="bPrev" title="Mundur" aria-label="Mundur">‹</button>
+      <button id="bPlay" class="pri">Putar</button>
+      <button id="bNext" title="Maju" aria-label="Maju">›</button>
+      <button id="bLast" title="Langkah terakhir" aria-label="Langkah terakhir">»</button>
+      <input type="range" id="rng" min="0" max="0" value="0" aria-label="Posisi langkah">
+      <select id="spd" aria-label="Kecepatan"><option value="1100">Lambat</option><option value="600" selected>Sedang</option><option value="220">Cepat</option></select>
+      <span id="cnt">0/0</span>
+    </div>
+    <div id="msg" class="msg" aria-live="polite"></div>
+    <div id="extra"></div>
+    <div id="viz" class="viz"></div>
+    <div class="leg" id="leg" style="display:none"><b style="background:#ff2e7e"></b>baris yang sedang berjalan &nbsp; <b style="background:rgba(255,46,126,.35)"></b>baris sebelumnya di blok yang sama &nbsp; <b style="background:#3e63dd"></b>blok pembungkus (if / for / def)</div>
+    <ol id="log" class="log"></ol>
+    <div id="outWrap" style="display:none"><div class="sub">Output program (print / printf)</div><pre id="out" class="outp"></pre></div>
+  </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=$('#code'),viz=$('#viz'),msgEl=$('#msg'),logEl=$('#log'),errEl=$('#err'),extra=$('#extra'),rng=$('#rng'),cnt=$('#cnt');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const f2=x=>Math.abs(x)>=999999?(x>0?'+∞':'−∞'):Number.isFinite(x)?(+x.toFixed(3)).toString():'—';
+const PAL=['#3e63dd','#ff2e7e','#1f9d6b','#e5933a','#8e4ec6','#0d9488','#b45309','#64748b'];
+let tab='csp',st={steps:[],i:0,render:()=>{}},timer=null;
+
+/* ---------- player ---------- */
+function load(steps,render,keepEnd){st={steps,i:0,render};rng.max=Math.max(0,steps.length-1);
+  logEl.innerHTML='';const fr=document.createDocumentFragment();
+  steps.forEach((s,i)=>{const li=document.createElement('li');li.textContent=s.msg.split('\n')[0];li.dataset.i=i;fr.appendChild(li)});logEl.appendChild(fr);
+  show(keepEnd?steps.length-1:0)}
+function show(i){const n=st.steps.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));st.i=i;rng.value=i;cnt.textContent=`${i+1}/${n}`;
+  const s=st.steps[i];msgEl.textContent=s.msg+(s.ln?'  ▸ baris '+s.ln:'');msgEl.className='msg'+(s.good?' good':'');st.render(s);hlShow(s.ln);
+  const p=logEl.querySelector('.on');p&&p.classList.remove('on');const li=logEl.children[i];
+  if(li){li.classList.add('on');logEl.scrollTop=li.offsetTop-logEl.clientHeight/2}}
+function stop(){clearInterval(timer);timer=null;$('#bPlay').textContent='Putar'}
+function play(){if(timer)return stop();if(st.i>=st.steps.length-1)show(0);$('#bPlay').textContent='Jeda';
+  timer=setInterval(()=>{if(st.i>=st.steps.length-1)return stop();show(st.i+1)},+$('#spd').value)}
+$('#bFirst').onclick=()=>{stop();show(0)};$('#bLast').onclick=()=>{stop();show(st.steps.length-1)};
+$('#bPrev').onclick=()=>{stop();show(st.i-1)};$('#bNext').onclick=()=>{stop();show(st.i+1)};$('#bPlay').onclick=play;
+rng.oninput=()=>{stop();show(+rng.value)};logEl.onclick=e=>{const li=e.target.closest('li');if(li){stop();show(+li.dataset.i)}};
+$('#spd').onchange=()=>{if(timer){stop();play()}};
+
+const svg=(W,H,inner,fit)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="${fit?'width:100%;height:auto;max-width:'+W+'px':''}" role="img">${inner}</svg>`;
+const txt=(x,y,s,c='tx')=>`<text class="${c}" x="${x}" y="${y}">${esc(s)}</text>`;
+
+/* generic tree layout: leaves placed by width */
+function tlay(root,kids,wf,gap=18){const P=new Map();let cur=0,D=0;
+  const go=(n,d)=>{D=Math.max(D,d);const c=kids(n);if(!c.length){const w=wf(n);P.set(n,{x:cur+w/2,d,w});cur+=w+gap}
+    else{c.forEach(k=>go(k,d+1));const a=P.get(c[0]).x,b=P.get(c[c.length-1]).x;P.set(n,{x:(a+b)/2,d,w:wf(n)})}};
+  go(root,0);return{P,W:Math.max(cur-gap,10),D}}
+function drawTree(root,kids,label,cls,{dy=78,flip=false,ox=0,oy=34,hide=()=>false}={}){
+  const wf=n=>Math.max(44,label(n).length*8.6+22),L=tlay(root,kids,wf);let e='',v='';
+  const Y=d=>oy+(flip?L.D-d:d)*dy;
+  for(const [n,p] of L.P){if(hide(n))continue;for(const k of kids(n)){if(hide(k))continue;const q=L.P.get(k);e+=`<line class="e" x1="${ox+p.x}" y1="${Y(p.d)}" x2="${ox+q.x}" y2="${Y(q.d)}"/>`}
+    const w=p.w;v+=`<rect class="nd ${cls(n)}" x="${ox+p.x-w/2}" y="${Y(p.d)-16}" width="${w}" height="32" rx="9"/>`+txt(ox+p.x,Y(p.d),label(n),'tx m')}
+  return{g:e+v,W:L.W,H:oy*2+L.D*dy,L,Y}}
+
+/* ======================= CSP ======================= */
+const VC={R:'#e5484d',G:'#1f9d6b',B:'#3e63dd',Y:'#e0a800',Merah:'#e5484d',Hijau:'#1f9d6b',Biru:'#3e63dd',Kuning:'#e0a800'};
+const colorOf=(v,k)=>VC[v]||PAL[k%PAL.length];
+const flip={'<':'>','>':'<','<=':'>=','>=':'<=','!=':'!=','==':'=='};
+function cmp(op,a,b){const na=+a,nb=+b;if(!isNaN(na)&&!isNaN(nb)){a=na;b=nb}
+  return op==='!='?a!=b:op==='=='?a==b:op==='<'?a<b:op==='>'?a>b:op==='<='?a<=b:a>=b}
+function parseCSP(t){const vars=[],dom={},pos={},cons=[],unary=[];let def=null;
+  t.split('\n').forEach((raw,ln)=>{const l=raw.replace(/#.*/,'').trim();if(!l)return;const w=l.split(/[\s,]+/);
+    if(w[0]==='var'){vars.push(...w.slice(1));return}
+    if(w[0]==='domain'){if(l.includes(':')){const[a,b]=l.slice(6).split(':');a.trim().split(/\s+/).forEach(v=>dom[v]=b.trim().split(/[\s,]+/))}else def=w.slice(1);return}
+    if(w[0]==='pos'){pos[w[1]]=[+w[2],+w[3]];return}
+    if(w[0]==='alldiff'){const vs=w.slice(1);for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++)cons.push({x:vs[i],y:vs[j],op:'!=',g:1});return}
+    const m=l.match(/^(\S+?)\s*(!=|==|<=|>=|=|<|>)\s*(\S+)$/);if(!m)throw Error(`Baris ${ln+1} tidak dikenali: ${l}`);
+    let[,a,op,b]=m;if(op==='=')op='==';if(!vars.includes(a))throw Error(`Variabel ${a} belum dideklarasikan (baris ${ln+1})`);
+    if(vars.includes(b))cons.push({x:a,y:b,op});else unary.push({x:a,op,v:b})});
+  if(!vars.length)throw Error('Tulis minimal satu baris: var A B C');
+  vars.forEach(v=>{dom[v]=dom[v]||def;if(!dom[v])throw Error(`Domain ${v} belum ditentukan`)});
+  cons.forEach(c=>{if(!vars.includes(c.y))throw Error(`Variabel ${c.y} belum dideklarasikan`)});
+  return{vars,dom,pos,cons,unary}}
+function solveCSP(P,o){const S=[],adj={};P.vars.forEach(v=>adj[v]=[]);
+  P.cons.forEach(c=>{adj[c.x].push({y:c.y,op:c.op});adj[c.y].push({y:c.x,op:flip[c.op]})});
+  const nb=v=>[...new Set(adj[v].map(e=>e.y))],okp=(x,a,y,b)=>adj[x].every(e=>e.y!==y||cmp(e.op,a,b));
+  const clone=D=>Object.fromEntries(Object.entries(D).map(([k,v])=>[k,[...v]]));
+  let nA=0,nB=0;const snap=(msg,A,D,ex={})=>{if(S.length<5000)S.push({msg,A:{...A},D:clone(D),...ex})};
+  let D={};P.vars.forEach(v=>D[v]=[...P.dom[v]]);snap('Domain awal setiap variabel ditampilkan sebagai kotak di bawah node.',{},D);
+  if(P.unary.length){P.unary.forEach(u=>D[u.x]=D[u.x].filter(a=>cmp(u.op,a,u.v)));snap('Node consistency (constraint unary): '+P.unary.map(u=>`${u.x} ${u.op==='=='?'=':u.op} ${u.v}`).join(', '),{},D,{hl:P.unary.map(u=>u.x)})}
+  const ac3=(D,A,q,lab)=>{snap(`${lab}: antrian awal ${q.length} arc: `+q.slice(0,12).map(a=>a.join('→')).join(', ')+(q.length>12?' …':''),A,D);
+    while(q.length){const[xi,xj]=q.shift();const rm=D[xi].filter(a=>!D[xj].some(b=>okp(xi,a,xj,b)));
+      if(rm.length){D[xi]=D[xi].filter(a=>!rm.includes(a));snap(`${lab} arc ${xi}→${xj}: hapus {${rm}} dari D(${xi}) karena tidak punya pasangan di D(${xj})`,A,D,{arc:[xi,xj],cur:xi});
+        if(!D[xi].length){snap(`${lab}: D(${xi}) kosong → inkonsisten, gagal!`,A,D,{arc:[xi,xj],fail:xi});return false}
+        nb(xi).forEach(xk=>{if(xk!==xj&&!q.some(z=>z[0]===xk&&z[1]===xi))q.push([xk,xi])})}
+      else snap(`${lab} arc ${xi}→${xj}: konsisten, tidak ada yang dihapus`,A,D,{arc:[xi,xj]})}
+    return true};
+  const allArcs=()=>P.vars.flatMap(x=>nb(x).map(y=>[x,y]));
+  if(o.alg==='ac3'){const ok=ac3(D,{},allArcs(),'AC-3');const A={};P.vars.forEach(v=>{if(D[v].length===1)A[v]=D[v][0]});
+    snap(!ok?'✘ AC-3 menemukan domain kosong → CSP tidak punya solusi.':Object.keys(A).length===P.vars.length?'✔ AC-3 saja sudah menghasilkan solusi (semua domain tunggal).':'AC-3 selesai: semua arc konsisten, tetapi masih ada domain > 1 nilai → tetap perlu backtracking.',ok?A:{},D,{good:ok});return S}
+  if(o.alg==='mac'&&!ac3(D,{},allArcs(),'AC-3 awal')){snap('✘ Tidak ada solusi.',{},D);return S}
+  const legal=(u,A,D)=>D[u].filter(a=>nb(u).every(y=>!(y in A)||okp(u,a,y,A[y])));
+  const pick=(A,D)=>{const U=P.vars.filter(v=>!(v in A)),deg=v=>nb(v).filter(u=>!(u in A)).length;let v=U[0],why='(urutan deklarasi)';
+    if(o.vo==='mrv'||o.vo==='mrvdeg'){const L=Object.fromEntries(U.map(u=>[u,legal(u,A,D).length])),m=Math.min(...U.map(u=>L[u]));let c=U.filter(u=>L[u]===m);
+      why=`MRV, sisa nilai legal: ${U.map(u=>u+'='+L[u]).join(', ')}`;
+      if(o.vo==='mrvdeg'&&c.length>1){const md=Math.max(...c.map(deg));why+=`; seri → Degree: ${c.map(u=>u+'='+deg(u)).join(', ')}`;c=c.filter(u=>deg(u)===md)}v=c[0]}
+    else if(o.vo==='deg'){const md=Math.max(...U.map(deg));v=U.find(u=>deg(u)===md);why=`Degree (constraint ke variabel belum di-assign): ${U.map(u=>u+'='+deg(u)).join(', ')}`}
+    return{v,why}};
+  const order=(v,A,D)=>{const vals=[...D[v]];if(o.vl!=='lcv')return{vals,why:''};
+    const U=nb(v).filter(y=>!(y in A)),cost=a=>U.reduce((s,y)=>s+legal(y,A,D).filter(b=>!okp(y,b,v,a)).length,0);
+    const c=Object.fromEntries(vals.map(a=>[a,cost(a)]));vals.sort((a,b)=>c[a]-c[b]);return{vals,why:` LCV, nilai yang dieliminasi di tetangga: ${vals.map(a=>a+'→'+c[a]).join(', ')}`}};
+  const bt=(A,D)=>{if(Object.keys(A).length===P.vars.length){snap(`✔ Solusi: ${P.vars.map(v=>v+'='+A[v]).join(', ')}   (assign: ${nA}, backtrack: ${nB})`,A,D,{good:1});return true}
+    const{v,why}=pick(A,D),{vals,why:w2}=order(v,A,D);snap(`Pilih variabel ${v} ${why}.${w2}`,A,D,{cur:v});
+    for(const a of vals){const bad=nb(v).find(y=>(y in A)&&!okp(v,a,y,A[y]));
+      if(bad){snap(`${v}=${a} melanggar constraint dengan ${bad}=${A[bad]} → coba nilai lain`,A,D,{cur:v,arc:[v,bad]});continue}
+      const A2={...A,[v]:a},D2=clone(D);D2[v]=[a];nA++;snap(`Assign ${v} = ${a}`,A2,D2,{cur:v});let ok=true;
+      if(o.alg==='fc'){for(const y of nb(v)){if(y in A2)continue;const rm=D2[y].filter(b=>!okp(y,b,v,a));
+          if(rm.length){D2[y]=D2[y].filter(b=>!rm.includes(b));snap(`FC: hapus {${rm}} dari D(${y}) → D(${y})={${D2[y]}}`,A2,D2,{cur:v,arc:[v,y]})}
+          if(!D2[y].length){snap(`FC: D(${y}) kosong → assignment ${v}=${a} gagal`,A2,D2,{fail:y,arc:[v,y]});ok=false;break}}}
+      if(o.alg==='mac')ok=ac3(D2,A2,nb(v).filter(y=>!(y in A2)).map(y=>[y,v]),'MAC/AC-3');
+      if(ok&&bt(A2,D2))return true;nB++;snap(`Backtrack: batalkan ${v} = ${a}`,A,D,{cur:v})}
+    snap(`Semua nilai ${v} gagal → kembali ke level sebelumnya`,A,D,{fail:v});return false};
+  if(!bt({},D))snap(`✘ Tidak ada solusi (assign: ${nA}, backtrack: ${nB})`,{},D);
+  return S}
+function renderCSP(P,s){const W=1000,H=650,pos={},n=P.vars.length;
+  P.vars.forEach((v,i)=>{const p=P.pos[v];pos[v]=p?[70+p[0]*8.6,50+p[1]*5.3]:[500+330*Math.cos(2*Math.PI*i/n-Math.PI/2),315+235*Math.sin(2*Math.PI*i/n-Math.PI/2)]});
+  let g='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff2e7e"/></marker></defs>';
+  const seen=new Set();P.cons.forEach(c=>{const k=[c.x,c.y].sort().join('|');if(seen.has(k))return;seen.add(k);const[a,b]=[pos[c.x],pos[c.y]];
+    g+=`<line class="e${c.g?' gl':''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;if(c.op!=='!=')g+=txt((a[0]+b[0])/2,(a[1]+b[1])/2-10,`${c.x} ${c.op} ${c.y}`,'tx s')});
+  if(s.arc){const[a,b]=[pos[s.arc[0]],pos[s.arc[1]]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,u=[dx/L,dy/L];
+    g+=`<line class="e hl" x1="${a[0]+u[0]*34}" y1="${a[1]+u[1]*34}" x2="${b[0]-u[0]*38}" y2="${b[1]-u[1]*38}" marker-end="url(#ah)"/>`}
+  P.vars.forEach(v=>{const[x,y]=pos[v],a=s.A[v],dom=P.dom[v],fill=a!=null?colorOf(a,dom.indexOf(a)):'';
+    g+=`<circle class="nd${s.cur===v?' cur':''}${s.fail===v?' bad':''}" cx="${x}" cy="${y}" r="31" style="${fill?'fill:'+fill:''}"/>`;
+    g+=txt(x,a!=null&&!VC[a]?y-7:y,v,'tx'+(fill?' w':''));if(a!=null&&!VC[a])g+=txt(x,y+11,'='+a,'tx w');
+    if(dom.length<=9){const cw=20,gp=4,tw=dom.length*(cw+gp)-gp;dom.forEach((d,k)=>{const cx=x-tw/2+k*(cw+gp),on=s.D[v].includes(d);
+      g+=`<g opacity="${on?1:.25}"><rect x="${cx}" y="${y+40}" width="${cw}" height="${cw}" rx="5" style="fill:${colorOf(d,k)}"/>${VC[d]?'':`<text class="ct" x="${cx+cw/2}" y="${y+50}">${esc(d)}</text>`}${on?'':`<line class="xl" x1="${cx-2}" y1="${y+38}" x2="${cx+cw+2}" y2="${y+62}"/>`}</g>`})}
+    else g+=txt(x,y+50,'{'+s.D[v].join(',')+'}','tx s')});
+  g+=txt(80,22,`assigned ${Object.keys(s.A).length}/${n}`,'tx s');viz.innerHTML=svg(W,H,g,1)}
+const CSP={
+  presets:{
+'Peta Australia':`# Pewarnaan peta Australia (AIMA)
+var WA NT SA Q NSW V T
+domain R G B
+WA != NT
+WA != SA
+NT != SA
+NT != Q
+SA != Q
+SA != NSW
+SA != V
+Q != NSW
+NSW != V
+# posisi node (x y, skala 0-100), opsional
+pos WA 8 45
+pos NT 38 15
+pos SA 45 55
+pos Q 72 20
+pos NSW 80 58
+pos V 66 82
+pos T 74 100`,
+'FC tidak mendeteksi gagal (WA=R, Q=G)':{t:`# Setelah WA=R dan Q=G, FC menyisakan NT={B} dan SA={B}.
+# FC belum sadar ini konflik (NT dan SA bertetangga);
+# bandingkan dengan algoritma "BT + AC-3 (MAC)".
+var WA Q NT SA NSW V T
+domain R G B
+WA = R
+Q = G
+WA != NT
+WA != SA
+NT != SA
+NT != Q
+SA != Q
+SA != NSW
+SA != V
+Q != NSW
+NSW != V
+pos WA 8 45
+pos NT 38 15
+pos SA 45 55
+pos Q 72 20
+pos NSW 80 58
+pos V 66 82
+pos T 74 100`,o:{alg:'fc',vo:'urut',vl:'urut'}},
+'AC-3: X < Y < Z':{t:`# AC-3 saja sudah cukup menyelesaikan soal ini
+var X Y Z
+domain 1 2 3
+X < Y
+Y < Z
+pos X 10 50
+pos Y 50 20
+pos Z 90 50`,o:{alg:'ac3'}},
+'Global constraint: alldiff':{t:`# Constraint global alldiff dipecah jadi constraint biner !=
+# 3 variabel, 2 warna → tidak ada solusi
+var A B C
+domain 1 2
+alldiff A B C`,o:{alg:'fc'}}
+  },
+  opts:`<label>Algoritma <select id="alg"><option value="bt">Backtracking murni</option><option value="fc" selected>BT + Forward Checking</option><option value="mac">BT + AC-3 (MAC)</option><option value="ac3">AC-3 saja</option></select></label>
+<label>Variabel <select id="vo"><option value="urut">Urutan</option><option value="mrv" selected>MRV</option><option value="deg">Degree</option><option value="mrvdeg">MRV + Degree</option></select></label>
+<label>Nilai <select id="vl"><option value="urut">Urutan</option><option value="lcv">LCV</option></select></label>`,
+  notes:`<ul><li><b>CSP</b> = (X variabel, D domain, C constraint). Solusi: assignment lengkap &amp; konsisten.</li>
+<li><b>Unary</b>: 1 variabel (SA ≠ G). <b>Binary</b>: 2 variabel (WA ≠ NT). <b>Global</b>: banyak variabel (Alldiff).</li>
+<li><b>Backtracking</b> = DFS, satu variabel di-assign per level; gagal → mundur. Worst case O(dⁿ).</li>
+<li><b>MRV</b>: pilih variabel dengan sisa nilai legal paling sedikit (fail-first). <b>Degree</b>: tie-breaker, pilih yang paling banyak constraint ke variabel belum di-assign. <b>LCV</b>: urutkan nilai yang paling sedikit mengeliminasi nilai tetangga.</li></ul>
+<table><tr><th></th><th>Forward Checking</th><th>AC-3</th></tr>
+<tr><td>Cek</td><td>Hanya tetangga variabel yang baru di-assign</td><td>Semua arc X→Y, arc tetangga dimasukkan ulang ke antrian bila domain berubah</td></tr>
+<tr><td>Kekuatan</td><td>Lemah: tidak lihat konflik antar-tetangga (NT={B}, SA={B})</td><td>Lebih kuat: deteksi gagal lebih awal</td></tr>
+<tr><td>Biaya</td><td>Murah</td><td>O(c·d³), c = jumlah constraint, d = ukuran domain</td></tr></table>
+<div class="sub">Sintaks editor: <code>var A B</code>, <code>domain R G B</code>, <code>domain A: 1 2</code>, <code>A != B</code>, <code>A &lt; B</code>, <code>A = R</code> (unary), <code>alldiff A B C</code>, <code>pos A x y</code>.</div>`,
+  run(t){const P=parseCSP(t),o={alg:$('#alg').value,vo:$('#vo').value,vl:$('#vl').value};load(solveCSP(P,o),s=>renderCSP(P,s))}
+};
+
+/* ======================= MINIMAX ======================= */
+function runMM(t,o){const j=t.split('\n').filter(l=>!l.trim().startsWith('#')).join(' ').trim();let data;
+  try{data=JSON.parse(j)}catch(e){throw Error('Pohon harus berbentuk array bersarang, mis. [[3,12,8],[2,4,6]]')}
+  let id=0,leaves=0;const mk=(x,d)=>{if(typeof x==='number'){leaves++;return{id:id++,d,leaf:1,v0:x,ch:[]}}if(!Array.isArray(x)||!x.length)throw Error('Setiap node internal harus array tidak kosong');const n={id:id++,d,ch:[]};n.ch=x.map(c=>mk(c,d+1));return n};
+  const root=mk(data,0);if(root.leaf)throw Error('Butuh minimal satu level node');
+  const N=id,val=Array(N).fill(null),al=Array(N).fill(null),be=Array(N).fill(null),stt=Array(N).fill(0),best=Array(N).fill(-1),S=[];
+  const nodes=[];(function walk(n){nodes.push(n);n.ch.forEach(walk)})(root);
+  let L=0;const lab={};[...nodes].sort((a,b)=>a.d-b.d||a.id-b.id).forEach(n=>{if(!n.leaf)lab[n.id]=String.fromCharCode(65+L++%26)+(L>26?Math.floor((L-1)/26):'')});
+  const isMax=d=>o.root==='max'?d%2===0:d%2===1,ab=o.alg==='ab';let visited=0;
+  const snap=(msg,ex={})=>S.push({msg,val:[...val],al:[...al],be:[...be],stt:[...stt],...ex});
+  const prune=n=>{stt[n.id]=3;n.ch.forEach(prune)};
+  const go=(n,a,b)=>{stt[n.id]=1;if(ab){al[n.id]=a;be[n.id]=b}
+    if(n.leaf){visited++;val[n.id]=n.v0;stt[n.id]=2;snap(`Daun bernilai ${n.v0}`,{cur:n.id});return n.v0}
+    const mx=isMax(n.d);snap(`Kunjungi ${lab[n.id]} (${mx?'MAX':'MIN'})`+(ab?`  α=${f2(a)}, β=${f2(b)}`:''),{cur:n.id});
+    let v=mx?-Infinity:Infinity;
+    for(let i=0;i<n.ch.length;i++){const cv=go(n.ch[i],a,b);
+      if(mx?cv>v:cv<v){v=cv;best[n.id]=i}if(ab){if(mx)a=Math.max(a,v);else b=Math.min(b,v);al[n.id]=a;be[n.id]=b}
+      val[n.id]=v;snap(`${lab[n.id]} ← ${mx?'max':'min'} sejauh ini = ${f2(v)}`+(ab?`  (α=${f2(a)}, β=${f2(b)})`:''),{cur:n.id});
+      if(ab&&a>=b&&i<n.ch.length-1){const rest=n.ch.slice(i+1);rest.forEach(prune);snap(`Pangkas! α=${f2(a)} ≥ β=${f2(b)} di ${lab[n.id]} → ${rest.length} cabang sisa tidak perlu dievaluasi`,{cur:n.id});break}}
+    stt[n.id]=2;return v};
+  const v=go(root,-Infinity,Infinity);const path=[];let p=root;while(!p.leaf&&best[p.id]>=0){path.push(p.ch[best[p.id]].id);p=p.ch[best[p.id]]}
+  const pruned=nodes.filter(n=>n.leaf&&stt[n.id]===3).length;
+  snap(`✔ Nilai root = ${v}. Langkah terbaik: cabang ke-${best[root.id]+1}. Daun dievaluasi ${visited} dari ${leaves}`+(ab?` (dipangkas ${pruned}).`:'.'),{path:[root.id,...path],good:1});
+  return{root,S,leaves,lab,isMax,ab}}
+function renderMM(M,s){const{root,leaves,lab,isMax,ab}=M,gx=72,W=Math.max(640,leaves*gx+60);let depth=0,xs={},ys={},e='',g='';
+  let li=0;(function lay(n){depth=Math.max(depth,n.d);if(n.leaf)xs[n.id]=30+gx*(li++ +.5);else{n.ch.forEach(lay);xs[n.id]=(xs[n.ch[0].id]+xs[n.ch[n.ch.length-1].id])/2}ys[n.id]=56+n.d*112})(root);
+  const H=depth*112+130,onPath=new Set(s.path||[]);
+  (function draw(n){n.ch.forEach(c=>{const pr=s.stt[c.id]===3,hl=onPath.has(c.id);e+=`<line class="e${pr?' pr':''}${hl?' hl':''}" x1="${xs[n.id]}" y1="${ys[n.id]}" x2="${xs[c.id]}" y2="${ys[c.id]}"/>`;
+      if(pr&&s.stt[n.id]!==3)e+=txt((xs[n.id]+xs[c.id])/2+10,(ys[n.id]+ys[c.id])/2,'✂','tx a');draw(c)});
+    const x=xs[n.id],y=ys[n.id],c=['','cur','',' dim'][s.stt[n.id]]+(s.cur===n.id?' cur':''),v=s.val[n.id];
+    if(n.leaf){g+=`<rect class="nd${c}" x="${x-24}" y="${y-18}" width="48" height="36" rx="6"/>`+txt(x,y,s.val[n.id]??n.v0,'tx'+(s.val[n.id]==null?' s':''))}
+    else{const mx=isMax(n.d),p=mx?`M${x},${y-28}L${x+30},${y+20}L${x-30},${y+20}Z`:`M${x},${y+28}L${x+30},${y-20}L${x-30},${y-20}Z`;
+      g+=`<path class="nd${c}" d="${p}"/>`+txt(x,mx?y+6:y-6,v==null?'':f2(v))+txt(x-42,mx?y+8:y-8,lab[n.id],'tx s');
+      if(ab&&s.al[n.id]!=null&&s.stt[n.id]!==3)g+=`<text class="tx s" style="text-anchor:start" x="${x+34}" y="${mx?y-22:y-8}">α=${f2(s.al[n.id])}</text><text class="tx s" style="text-anchor:start" x="${x+34}" y="${mx?y-6:y+8}">β=${f2(s.be[n.id])}</text>`}})(root);
+  g+=txt(60,18,isMax(0)?'▲ MAX  ▼ MIN':'▼ MIN  ▲ MAX','tx s');viz.innerHTML=svg(W,H,e+g,W<1100)}
+const MM={
+  presets:{
+'Soal 2 PPT (root MAX, 4 anak MIN × 4 daun)':`# Soal 2 PPT: hasil 4, daun 3,6 (MIN-3) dan 12,8,2 (MIN-4) dipangkas
+[[2,7,9,13],[14,5,4,6],[7,1,3,6],[3,12,8,2]]`,
+'Contoh PPT: 4 level, 16 daun (minimax = 5)':`# MAX-MIN-MAX-MIN. Minimax = 5; alpha-beta hanya mengunjungi 7 daun
+[[[[5,6],[4,7]],[[7,6],[1,-9]]],[[[1,0],[0,-4]],[[4,-1],[2,-3]]]]`,
+'AIMA 3×3 (alpha-beta klasik)':`# Array bersarang: setiap [ ] = node, angka = daun (utilitas)
+[[3,12,8],[2,4,6],[14,5,2]]`,
+'Pohon biner kedalaman 3':`[[[3,5],[6,9]],[[1,2],[0,-1]]]`,
+'Kedalaman 4 (banyak pangkasan)':`[[[[5,6],[7,4,5]],[[3]]],[[[6],[6,9]],[[7]]],[[[5]],[[9,8],[6]]]]`,
+'Urutan buruk vs baik':`# Coba tukar urutan anak root dan lihat jumlah pangkasan berubah
+[[2,4,6],[14,5,2],[3,12,8]]`},
+  opts:`<label>Algoritma <select id="alg"><option value="mm">Minimax</option><option value="ab" selected>Alpha-Beta</option></select></label>
+<label>Root <select id="rt"><option value="max">MAX</option><option value="min">MIN</option></select></label>`,
+  notes:`<ul><li><b>Adversarial search</b>: search di lingkungan multi-agen dengan tujuan berlawanan (game).</li>
+<li>Game sebagai search: 2 pemain bergiliran, informasi sempurna, deterministik, <b>zero-sum</b>. Komponen: S₀, PLAYER(s), ACTIONS(s), RESULT(s,a), TERMINAL-TEST(s), UTILITY(s,p).</li>
+<li><b>Minimax</b>: MAX ambil nilai maksimum anak, MIN ambil minimum. Telusuri seluruh pohon sampai daun. Optimal jika lawan optimal. Waktu O(bᵐ), ruang O(bm).</li>
+<li><b>Alpha-Beta</b>: α = nilai terbaik untuk MAX sejauh ini (batas bawah), β = terbaik untuk MIN (batas atas). Pangkas saat <b>α ≥ β</b>. Hasil sama persis dengan minimax.</li>
+<li>MAX memperbarui α, MIN memperbarui β; α, β diturunkan dari induk ke anak.</li>
+<li>Kompleksitas α-β: urutan terbaik O(b^(m/2)), acak ≈ O(b^(3m/4)), terburuk O(bᵐ). Urutan anak menentukan banyaknya pangkasan.</li></ul>`,
+  run(t){const M=runMM(t,{alg:$('#alg').value,root:$('#rt').value});load(M.S,s=>renderMM(M,s))}
+};
+
+/* ======================= LOGIKA ======================= */
+function tok(s){const T=[],re=/\s*(<=>|<->|⇔|=>|->|⇒|[~!¬]|&|∧|\||∨|\(|\)|,|\.|∀|∃|[A-Za-z_][A-Za-z0-9_']*)/y;re.lastIndex=0;
+  while(re.lastIndex<s.length){const p=re.lastIndex,m=re.exec(s);if(!m){if(/^\s*$/.test(s.slice(p)))break;throw Error('Simbol tidak dikenal dekat: '+s.slice(p,p+12))}T.push(m[1])}
+  const N={'<->':'<=>','⇔':'<=>','->':'=>','⇒':'=>','!':'~','¬':'~','∧':'&','∨':'|','∀':'A!','all':'A!','forall':'A!','∃':'E!','exists':'E!'};return T.map(t=>N[t]||t)}
+function parseF(s,freeVars){const T=tok(s);let i=0;const pk=()=>T[i],nx=()=>T[i++],ex=t=>{if(T[i]!==t)throw Error(`Diharapkan '${t}' tetapi ketemu '${T[i]??'akhir baris'}'`);i++};const bound=[];
+  const iff=()=>{let a=imp();while(pk()==='<=>'){nx();a={op:'iff',a,b:imp()}}return a};
+  const imp=()=>{const a=or();if(pk()==='=>'){nx();return{op:'imp',a,b:imp()}}return a};
+  const or=()=>{let a=and();while(pk()==='|'){nx();a={op:'or',a,b:and()}}return a};
+  const and=()=>{let a=un();while(pk()==='&'){nx();a={op:'and',a,b:un()}}return a};
+  const term=()=>{const t=nx();if(!/^[A-Za-z_]/.test(t||''))throw Error('Term tidak valid: '+t);
+    if(pk()==='('){nx();const args=[];do{args.push(term())}while(pk()===','&&nx());ex(')');return{t:'fn',n:t,args}}
+    return bound.includes(t)||(freeVars&&/^[a-z]/.test(t))?{t:'var',n:t}:{t:'fn',n:t,args:[]}};
+  const un=()=>{const t=pk();if(t==='~'){nx();return{op:'not',a:un()}}
+    if(t==='A!'||t==='E!'){nx();const vs=[];do{vs.push(nx())}while(pk()===','&&nx());if(pk()==='.')nx();bound.push(...vs);let b=iff();bound.length-=vs.length;
+      for(let k=vs.length-1;k>=0;k--)b={op:t==='A!'?'all':'ex',v:vs[k],a:b};return b}
+    if(t==='('){nx();const a=iff();ex(')');return a}
+    if(/^[A-Za-z_]/.test(t||'')){nx();const args=[];if(pk()==='('){nx();if(pk()!==')')do{args.push(term())}while(pk()===','&&nx());ex(')')}return{op:'atom',p:t,args}}
+    throw Error('Token tak terduga: '+(t??'akhir baris'))};
+  const r=iff();if(i<T.length)throw Error('Sisa token tidak terbaca: '+T.slice(i).join(' '));return r}
+const ts=t=>t.t==='var'?t.n:t.args.length?`${t.n}(${t.args.map(ts).join(', ')})`:t.n;
+const tk=t=>t.t==='var'?'?'+t.n:t.n+(t.args.length?'('+t.args.map(tk).join(',')+')':'');
+const PR={iff:1,imp:2,or:3,and:4,not:5,all:5,ex:5,atom:6};
+function fs(f,p=0){let s;switch(f.op){case'atom':s=f.args.length?`${f.p}(${f.args.map(ts).join(', ')})`:f.p;break;case'not':s='¬'+fs(f.a,5);break;
+  case'all':case'ex':s=(f.op==='all'?'∀':'∃')+f.v+' '+fs(f.a,5);break;case'and':s=fs(f.a,4)+' ∧ '+fs(f.b,4);break;case'or':s=fs(f.a,3)+' ∨ '+fs(f.b,3);break;
+  case'imp':s=fs(f.a,3)+' ⇒ '+fs(f.b,2);break;case'iff':s=fs(f.a,2)+' ⇔ '+fs(f.b,2);break}return PR[f.op]<p?'('+s+')':s}
+const rec=(f,fn)=>f.op==='atom'?f:f.op==='not'?{op:'not',a:fn(f.a)}:(f.op==='all'||f.op==='ex')?{...f,a:fn(f.a)}:{op:f.op,a:fn(f.a),b:fn(f.b)};
+const subT=(t,env)=>t.t==='var'?(env[t.n]||t):t.args.length?{...t,args:t.args.map(a=>subT(a,env))}:t;
+const subst=(t,th)=>t.t==='var'?(th[t.n]?subst(th[t.n],th):t):t.args.length?{...t,args:t.args.map(a=>subst(a,th))}:t;
+const hasQ=f=>f.op==='all'||f.op==='ex'||(f.op!=='atom'&&(hasQ(f.a)||(f.b&&hasQ(f.b))));
+function cnfSteps(f,ctx){const out=[{n:'Kalimat awal',f}];
+  const e1=f=>f.op==='iff'?{op:'and',a:{op:'imp',a:e1(f.a),b:e1(f.b)},b:{op:'imp',a:e1(f.b),b:e1(f.a)}}:rec(f,e1);f=e1(f);out.push({n:'1. Hapus ⇔: α⇔β ≡ (α⇒β)∧(β⇒α)',f});
+  const e2=f=>f.op==='imp'?{op:'or',a:{op:'not',a:e2(f.a)},b:e2(f.b)}:rec(f,e2);f=e2(f);out.push({n:'2. Hapus ⇒: α⇒β ≡ ¬α∨β',f});
+  const nn=f=>{if(f.op!=='not')return rec(f,nn);const g=f.a;switch(g.op){case'not':return nn(g.a);case'and':return{op:'or',a:nn({op:'not',a:g.a}),b:nn({op:'not',a:g.b})};
+    case'or':return{op:'and',a:nn({op:'not',a:g.a}),b:nn({op:'not',a:g.b})};case'all':return{op:'ex',v:g.v,a:nn({op:'not',a:g.a})};case'ex':return{op:'all',v:g.v,a:nn({op:'not',a:g.a})};default:return f}};
+  f=nn(f);out.push({n:'3. Dorong ¬ ke dalam (De Morgan, ¬∀≡∃¬, ¬∃≡∀¬)',f});
+  if(hasQ(f)){const used={};const sd=(f,env)=>{if(f.op==='atom')return{...f,args:f.args.map(t=>subT(t,env))};
+      if(f.op==='all'||f.op==='ex'){let n=f.v;if(used[n]){let k=1;while(used[n+k])k++;n=n+k}used[n]=1;return{...f,v:n,a:sd(f.a,{...env,[f.v]:{t:'var',n}})}}return rec(f,g=>sd(g,env))};
+    f=sd(f,{});out.push({n:'4. Standardisasi variabel (nama unik per kuantor)',f});
+    const names='FGHKLMNPQRSUVW';const sk=(f,U,env)=>{if(f.op==='atom')return{...f,args:f.args.map(t=>subT(t,env))};if(f.op==='all')return{...f,a:sk(f.a,[...U,f.v],env)};
+      if(f.op==='ex'){let s;if(U.length){let nm;do{nm=names[ctx.k%names.length]+(ctx.k>=names.length?Math.floor(ctx.k/names.length):'');ctx.k++}while(ctx.used.has(nm));s={t:'fn',n:nm,args:U.map(n=>({t:'var',n}))}}
+        else{let nm;do{nm='C'+(++ctx.c)}while(ctx.used.has(nm));s={t:'fn',n:nm,args:[]}}return sk(f.a,U,{...env,[f.v]:s})}return rec(f,g=>sk(g,U,env))};
+    f=sk(f,[],{});out.push({n:'5. Skolemisasi: ∃ diganti konstanta/fungsi Skolem',f});
+    const dq=f=>f.op==='all'?dq(f.a):rec(f,dq);f=dq(f);out.push({n:'6. Hapus ∀ (semua variabel tersisa dianggap universal)',f})}
+  const ds=f=>{if(f.op==='and')return{op:'and',a:ds(f.a),b:ds(f.b)};if(f.op==='or'){const a=ds(f.a),b=ds(f.b);
+      if(a.op==='and')return ds({op:'and',a:{op:'or',a:a.a,b},b:{op:'or',a:a.b,b}});if(b.op==='and')return ds({op:'and',a:{op:'or',a,b:b.a},b:{op:'or',a,b:b.b}});return{op:'or',a,b}}return f};
+  f=ds(f);out.push({n:'7. Distribusi ∨ atas ∧ → CNF',f});out.push({n:'8. Pecah konjungsi: tiap konjungsi menjadi satu klausa (C1, C2, …)',f});
+  const cl=[],fa=f=>f.op==='and'?[...fa(f.a),...fa(f.b)]:[f],fo=f=>f.op==='or'?[...fo(f.a),...fo(f.b)]:[f];
+  fa(f).forEach(c=>{const L=[];fo(c).forEach(l=>{const lit=l.op==='not'?{neg:1,p:l.a.p,args:l.a.args}:{neg:0,p:l.p,args:l.args};if(!L.some(x=>ls(x)===ls(lit)))L.push(lit)});
+    if(!L.some(x=>L.some(y=>x.neg!==y.neg&&ls({...x,neg:0})===ls({...y,neg:0}))))cl.push(L)});
+  return{out,cl}}
+const ls=l=>(l.neg?'¬':'')+l.p+(l.args.length?'('+l.args.map(ts).join(', ')+')':'');
+const cs=c=>c.length?c.map(ls).join(' ∨ '):'□';
+const fkids=f=>f.op==='atom'?[]:f.op==='not'||f.op==='all'||f.op==='ex'?[f.a]:[f.a,f.b];
+const flab=f=>({atom:()=>fs(f),not:()=>'¬',and:()=>'∧',or:()=>'∨',imp:()=>'⇒',iff:()=>'⇔',all:()=>'∀'+f.v,ex:()=>'∃'+f.v})[f.op]();
+function fnNames(f,S=new Set()){const tw=t=>{if(t.t==='fn'){S.add(t.n);t.args.forEach(tw)}};if(f.op==='atom')f.args.forEach(tw);else{fnNames(f.a,S);f.b&&fnNames(f.b,S)}return S}
+function splitKB(t){const kb=[];let q=null;t.split('\n').forEach(raw=>{const l=raw.replace(/#.*/,'').trim();if(!l)return;if(l.startsWith('?'))q=l.slice(1).trim();else kb.push(l)});return{kb,q}}
+
+/* unify with optional log */
+function unify(x,y,th,log){if(!th)return null;log&&log.push({msg:`UNIFY(${ts(x)}, ${ts(y)})   θ = ${fth(th)}`,x,y,th});
+  if(tk(x)===tk(y)){log&&log.push({msg:`${ts(x)} identik → θ tetap`,x,y,th});return th}
+  if(x.t==='var')return uvar(x,y,th,log);if(y.t==='var')return uvar(y,x,th,log);
+  if(x.n!==y.n||x.args.length!==y.args.length){log&&log.push({msg:`✘ Gagal: simbol ${x.n}/${x.args.length} ≠ ${y.n}/${y.args.length}`,x,y,th,fail:1});return null}
+  for(let i=0;i<x.args.length;i++){th=unify(x.args[i],y.args[i],th,log);if(!th)return null}return th}
+function uvar(v,x,th,log){if(th[v.n]){log&&log.push({msg:`${v.n} sudah terikat ke ${ts(th[v.n])} → unify(${ts(th[v.n])}, ${ts(x)})`,x:v,y:x,th});return unify(th[v.n],x,th,log)}
+  if(x.t==='var'&&th[x.n])return unify(v,th[x.n],th,log);
+  const oc=(t)=>t.t==='var'?(t.n===v.n||(th[t.n]&&oc(th[t.n]))):t.args.some(oc);
+  if(oc(x)){log&&log.push({msg:`✘ Occurs check: ${v.n} muncul di dalam ${ts(x)} → gagal`,x:v,y:x,th,fail:1});return null}
+  const n={...th,[v.n]:x};log&&log.push({msg:`Tambah ${v.n}/${ts(x)} ke θ`,x:v,y:x,th:n});return n}
+const fth=th=>'{'+Object.keys(th).map(k=>`${k}/${ts(subst(th[k],th))}`).join(', ')+'}';
+
+function runUnify(t){const L=t.split('\n').map(l=>l.replace(/#.*/,'').trim()).filter(Boolean);if(L.length<2)throw Error('Tulis dua ekspresi, satu per baris');
+  const pt=s=>{const f=parseF(s,true);if(f.op!=='atom')throw Error('Unifikasi butuh atom/term, mis. Knows(John, x)');return{t:'fn',n:f.p,args:f.args}};
+  const a=pt(L[0]),b=pt(L[1]),log=[];const r=unify(a,b,{},log);
+  log.push(r?{msg:`✔ Berhasil. MGU θ = ${fth(r)}\nHasil: ${ts(subst(a,r))}`,th:r,good:1}:{msg:'✘ Tidak dapat diunifikasi.',th:{},fail:1});
+  const kids=t=>t.args||[],lab=t=>t.n;
+  load(log,s=>{const hi=new Set([s.x,s.y]);const cls=n=>(hi.has(n)?'cur':'')+(n.t==='var'?' ag':'');
+    const A=drawTree(a,kids,lab,cls),B=drawTree(b,kids,lab,cls,{ox:A.W+90});const W=A.W+B.W+130,H=Math.max(A.H,B.H)+10;
+    viz.innerHTML=`<div style="padding:4px 6px"><div class="sub">Garis putus-putus = variabel. Merah muda = pasangan yang sedang diunifikasi.</div></div>`+svg(W+20,H,`<g transform="translate(10,0)">${A.g}${B.g}</g>`)+
+      `<div class="chips"><b style="align-self:center">θ</b>${Object.keys(s.th).map(k=>`<span>${esc(k)} / ${esc(ts(subst(s.th[k],s.th)))}</span>`).join('')||'<span>{ } kosong</span>'}</div>`})}
+
+function runCNF(t){const{kb}=splitKB(t);if(!kb.length)throw Error('Tulis satu kalimat logika');const ctx={k:0,c:0,used:new Set()};const S=[];
+  kb.forEach((line,j)=>{const f=parseF(line,true);fnNames(f,ctx.used);const{out,cl}=cnfSteps(f,ctx);
+    out.forEach((o,k)=>S.push({msg:(kb.length>1?`Kalimat ${j+1} · `:'')+o.n+'\n'+fs(o.f),f:o.f,names:out.map(x=>x.n),k}));
+    S.push({msg:`✔ Himpunan klausa (${cl.length}):\n`+cl.map(c=>'{ '+cs(c)+' }').join('\n'),cl,good:1,f:out[out.length-1].f,names:out.map(x=>x.n),k:out.length})});
+  load(S,s=>{const T=drawTree(JSON.parse(JSON.stringify(s.f)),fkids,flab,()=>'');viz.innerHTML=`<div class="steps">${s.names.map((n,i)=>`<span class="${i===s.k?'on':''}">${esc(n.split(':')[0])}</span>`).join('')}</div>`+
+    (s.cl?`<div class="chips">${s.cl.map(c=>`<span class="u">${esc(cs(c))}</span>`).join('')}</div>`:'')+svg(T.W+20,T.H,`<g transform="translate(10,0)">${T.g}</g>`)})}
+
+function runRes(t){const{kb,q}=splitKB(t);if(!q)throw Error('Tulis query di baris yang diawali tanda ?  (mis. ? Mortal(Socrates))');
+  const ctx={k:0,c:0,used:new Set()},inp=[];kb.forEach(l=>{const f=parseF(l,true);fnNames(f,ctx.used)});const qf=parseF(q,true);fnNames(qf,ctx.used);
+  kb.forEach(l=>cnfSteps(parseF(l,true),ctx).cl.forEach(c=>inp.push({lits:c,src:'KB'})));cnfSteps({op:'not',a:qf},ctx).cl.forEach(c=>inp.push({lits:c,src:'¬α'}));
+  const vars=lits=>{const o=[];const w=t=>{if(t.t==='var'){if(!o.includes(t.n))o.push(t.n)}else t.args.forEach(w)};lits.forEach(l=>l.args.forEach(w));return o};
+  const ren=(lits,f)=>{const m=Object.fromEntries(vars(lits).map(v=>[v,{t:'var',n:f(v)}]));return lits.map(l=>({...l,args:l.args.map(a=>subT(a,m))}))};
+  const canon=lits=>{lits=[...lits].sort((a,b)=>(a.p+a.neg).localeCompare(b.p+b.neg));const taken=new Set();
+    return ren(lits,v=>{const b=v.replace(/′+$/,'');let n=b,k=2;while(taken.has(n))n=b+k++;taken.add(n);return n})};
+  const key=lits=>{let k=0;return ls2(ren(lits,()=>'v'+k++))},ls2=L=>L.map(ls).join('|');
+  let id=0;const all=[],seen=new Set(),mk=(lits,par,th,on,src)=>{const c={id:id++,lits,par,th,on,src};all.push(c);return c};
+  const usable=[],queue=[];inp.forEach(c=>{const L=canon(c.lits),k=key(L);if(seen.has(k))return;seen.add(k);const n=mk(L,null,null,null,c.src);(c.src==='¬α'?queue:usable).push(n)});
+  const processed=[];let found=null;
+  outer:while(queue.length&&all.length<2500){queue.sort((a,b)=>a.lits.length-b.lits.length||a.id-b.id);const c=queue.shift();
+    for(const d of [...processed,...usable,c]){const dd=ren(d.lits,v=>v+'′');
+      for(let i=0;i<c.lits.length;i++)for(let j=0;j<dd.length;j++){const l1=c.lits[i],l2=dd[j];if(l1.neg===l2.neg||l1.p!==l2.p||l1.args.length!==l2.args.length)continue;
+        let th={};for(let k=0;k<l1.args.length&&th;k++)th=unify(l1.args[k],l2.args[k],th);if(!th)continue;
+        let L=[...c.lits.filter((_,k)=>k!==i),...dd.filter((_,k)=>k!==j)].map(l=>({...l,args:l.args.map(a=>subst(a,th))}));
+        L=L.filter((l,k)=>L.findIndex(m=>ls(m)===ls(l))===k);if(L.some(x=>L.some(y=>x.neg!==y.neg&&ls({...x,neg:0})===ls({...y,neg:0}))))continue;
+        L=canon(L);const k=key(L);if(seen.has(k))continue;seen.add(k);const n=mk(L,[c,d],th,ls({...l1,neg:0}));if(!L.length){found=n;break outer}queue.push(n)}}
+    processed.push(c)}
+  const names=new Map();all.filter(c=>!c.par).forEach((c,i)=>names.set(c,'C'+(i+1)));
+  const S=[{msg:`Ubah KB ∧ ¬α ke CNF → ${names.size} klausa. Query α = ${fs(qf)}, maka ¬α ditambahkan ke KB.`,k:-1}];
+  if(!found){S.push({msg:`✘ Klausa kosong tidak ditemukan (${all.length} klausa dibangkitkan). Tidak terbukti KB ⊨ α.`,k:-1});
+    return load(S,s=>{viz.innerHTML=`<div class="chips">${[...names].map(([c,n])=>`<span>${n}: ${esc(cs(c.lits))} <small>${c.src}</small></span>`).join('')}</div>`})}
+  const used=[];(function u(c){if(!c.par||used.includes(c))return;c.par.forEach(u);used.push(c)})(found);used.forEach((c,i)=>names.set(c,'R'+(i+1)));
+  used.forEach((c,i)=>S.push({msg:`${names.get(c)}: resolusi ${names.get(c.par[0])} dan ${names.get(c.par[1])} pada ${c.on}`+(Object.keys(c.th).length?`, θ=${fth(c.th)}`:'')+`\n→ ${cs(c.lits)}`+(c===found?'\n✔ Klausa kosong □ → kontradiksi, jadi KB ⊨ α':''),k:i,good:c===found}));
+  const mkT=c=>({c,k:c.par?c.par.map(mkT):[]}),root=mkT(found);
+  load(S,s=>{const vis=n=>!n.c.par||used.indexOf(n.c)<=s.k;
+    const T=drawTree(root,n=>n.k,n=>names.get(n.c)+': '+cs(n.c.lits),n=>(n.c.par?'cur':'')+(n.c===found&&vis(n)?' ok':''),{flip:true,dy:84,hide:n=>!vis(n)});
+    viz.innerHTML=`<div class="chips">${[...names].filter(([c])=>!c.par).map(([c,n])=>`<span class="${used.some(u=>u.par.includes(c))?'u':''}">${n}: ${esc(cs(c.lits))} <small>${c.src}</small></span>`).join('')}</div>`+svg(T.W+20,T.H,`<g transform="translate(10,0)">${T.g}</g>`)})}
+
+function runTT(t){const{kb,q}=splitKB(t);if(!q)throw Error('Tulis query di baris yang diawali ?');const F=kb.map(l=>parseF(l)),Q=parseF(q),syms=[];
+  const col=f=>{if(f.op==='atom'){if(f.args.length)throw Error('Tabel kebenaran hanya untuk logika proposisi (tanpa argumen)');if(!syms.includes(f.p))syms.push(f.p)}else if(f.op==='all'||f.op==='ex')throw Error('Tanpa kuantor');else{col(f.a);f.b&&col(f.b)}};
+  F.forEach(col);col(Q);if(syms.length>7)throw Error('Maksimal 7 simbol (128 baris)');
+  const ev=(f,m)=>({atom:()=>m[f.p],not:()=>!ev(f.a,m),and:()=>ev(f.a,m)&&ev(f.b,m),or:()=>ev(f.a,m)||ev(f.b,m),imp:()=>!ev(f.a,m)||ev(f.b,m),iff:()=>ev(f.a,m)===ev(f.b,m)})[f.op]();
+  const rows=[];for(let r=0;r<1<<syms.length;r++){const m={};syms.forEach((s,i)=>m[s]=!(r>>(syms.length-1-i)&1));const v=F.map(f=>ev(f,m)),k=v.every(Boolean);rows.push({m,v,k,a:ev(Q,m)})}
+  const ent=rows.every(r=>!r.k||r.a),S=rows.map((r,i)=>({msg:`Model ${i+1}: ${syms.map(s=>s+'='+(r.m[s]?'T':'F')).join(' ')} → KB ${r.k?'TRUE':'false'}`+(r.k?`, α ${r.a?'TRUE ✓':'FALSE ✘ (contoh penyangkal)'}`:''),i}));
+  S.push({msg:ent?`✔ KB ⊨ α: di semua model yang membuat KB benar (${rows.filter(r=>r.k).length} baris hijau), α juga benar.`:'✘ KB ⊭ α: ada model yang membuat KB benar tetapi α salah (baris merah).',i:-1,good:ent});
+  const B=x=>x?'T':'F';
+  load(S,s=>{viz.innerHTML=`<table class="t"><tr>${syms.map(x=>`<th>${esc(x)}</th>`).join('')}${F.map(f=>`<th>${esc(fs(f))}</th>`).join('')}<th>KB</th><th>α: ${esc(fs(Q))}</th></tr>`+
+    rows.map((r,i)=>`<tr class="${i===s.i?'on':''} ${r.k?(r.a?'kb':'bad'):''}">${syms.map(x=>`<td>${B(r.m[x])}</td>`).join('')}${r.v.map(v=>`<td>${B(v)}</td>`).join('')}<td><b>${B(r.k)}</b></td><td><b>${B(r.a)}</b></td></tr>`).join('')+'</table>'})}
+
+function fcLayout(syms,rules,q,facts){const lv={};
+  if(q){lv[q]=0;const Qu=[q];while(Qu.length){const c=Qu.shift();rules.filter(r=>r.c===c).forEach(r=>r.prem.forEach(p=>{if(lv[p]==null){lv[p]=lv[c]+1;Qu.push(p)}}))}}
+  else{facts.forEach(f=>lv[f]=0)}
+  let mx=Math.max(0,...Object.values(lv));syms.forEach(s=>{if(lv[s]==null)lv[s]=mx+1});mx=Math.max(0,...syms.map(s=>lv[s]));
+  if(!q)syms.forEach(s=>lv[s]=mx-lv[s]);
+  const W=900,gy=120,H=(mx+1)*gy+60,pos={};
+  for(let L=0;L<=mx;L++){const row=syms.filter(s=>lv[s]===L);row.forEach((s,i)=>pos[s]=[W*(i+1)/(row.length+1),50+L*gy])}
+  const rp=rules.map(r=>{const px=r.prem.length?r.prem.reduce((a,p)=>a+pos[p][0],0)/r.prem.length:pos[r.c][0],c=pos[r.c],py=r.prem.length?Math.max(...r.prem.map(p=>pos[p][1])):c[1]+gy;return[(px+c[0])/2,c[1]+(py>c[1]?gy*.5:-gy*.5)]});
+  return{W,H,pos,rp}}
+function fcView(G,syms,rules,s){const{W,H,pos,rp}=G;
+  let g='<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>';
+  rules.forEach((r,i)=>{const[x,y]=rp[i],c=pos[r.c],hl=(s.hit||[]).includes(i);r.prem.forEach(p=>g+=`<line class="e${hl?' hl':''}" x1="${pos[p][0]}" y1="${pos[p][1]}" x2="${x}" y2="${y}"/>`);
+    const dx=c[0]-x,dy=c[1]-y,L=Math.hypot(dx,dy)||1;g+=`<line class="e${s.cnt[i]===0?' hl':''}" x1="${x}" y1="${y}" x2="${c[0]-dx/L*30}" y2="${c[1]-dy/L*30}" marker-end="url(#ah2)" style="color:${s.cnt[i]===0?'#ff2e7e':'var(--mute)'}"/>`;
+    g+=`<circle class="nd${s.cnt[i]===0?' ok':''}" cx="${x}" cy="${y}" r="13"/>`+txt(x,y,s.cnt[i],'tx'+(s.cnt[i]===0?' w':''))});
+  syms.forEach(v=>{const[x,y]=pos[v],I=s.inf.includes(v);g+=`<circle class="nd${I?' ok':''}${s.ag.includes(v)&&!I?' ag':''}${s.cur===v?' cur':''}" cx="${x}" cy="${y}" r="27"/>`+txt(x,y,v,'tx'+(I?' w':''))});
+  viz.innerHTML=`<div class="sub" style="padding:2px 6px">Lingkaran kecil = rule (angka = count premis yang belum terpenuhi). Hijau = inferred. Garis putus = ada di agenda.</div>`+svg(W,H,g,1)+
+    `<div class="chips"><b style="align-self:center">Agenda</b>${s.ag.map(a=>`<span>${esc(a)}</span>`).join('')||'<span>kosong</span>'}</div>`}
+function runFC(t){const rules=[],facts=[];let q=null;
+  t.split('\n').forEach((raw,ln)=>{const l=raw.replace(/#.*/,'').trim();if(!l)return;if(l.startsWith('?')){q=l.slice(1).trim();return}
+    const m=l.split(/\s*(?:=>|->|⇒)\s*/);if(m.length===2&&/^\w+$/.test(m[1]))rules.push({prem:m[0].split(/\s*(?:&|∧|,)\s*/).filter(Boolean),c:m[1].trim()});
+    else if(/^\w+$/.test(l))facts.push(l);else throw Error(`Baris ${ln+1} bukan Horn clause: ${l}`)});
+  const syms=[];const add=s=>{if(!syms.includes(s))syms.push(s)};rules.forEach(r=>{r.prem.forEach(add);add(r.c)});facts.forEach(add);if(q)add(q);
+  const G=fcLayout(syms,rules,q,facts);
+  const count=rules.map(r=>r.prem.length),inf=new Set(),agenda=[...facts],S=[];
+  const snap=(msg,ex={})=>S.push({msg,inf:[...inf],ag:[...agenda],cnt:[...count],...ex});
+  snap(`Agenda awal = fakta: [${agenda.join(', ')}]. count tiap rule = jumlah premis.`);let ok=false;
+  while(agenda.length){const p=agenda.shift();if(p===q){inf.add(p);snap(`✔ ${p} keluar dari agenda dan ${p} = query → KB ⊨ ${q}`,{cur:p,good:1});ok=true;break}
+    if(inf.has(p)){snap(`${p} sudah inferred, lewati`,{cur:p});continue}inf.add(p);const hit=[];
+    rules.forEach((r,i)=>{if(r.prem.includes(p)){count[i]--;hit.push(i);if(count[i]===0){agenda.push(r.c)}}});
+    snap(`Proses ${p}: tandai inferred. `+(hit.length?hit.map(i=>`count[${rules[i].prem.join('∧')}⇒${rules[i].c}]=${count[i]}`+(count[i]===0?` → ${rules[i].c} masuk agenda`:'')).join('; '):'tidak ada rule yang memakai '+p),{cur:p,hit})}
+  if(!ok)snap(q?`✘ Agenda habis, ${q} tidak dapat diturunkan.`:`Selesai. Fakta yang diturunkan: ${[...inf].join(', ')}`,{good:!q});
+  load(S,s=>fcView(G,syms,rules,s))}
+
+const LG={
+  presets:{
+'Forward chaining (AIMA: P⇒Q)':{t:`# Horn clause: premis & premis => kesimpulan
+P => Q
+L & M => P
+B & L => M
+A & P => L
+A & B => L
+# fakta
+A
+B
+# query
+? Q`,o:{lm:'fc'}},
+'CNF FOL: mencintai semua hewan':{t:`# "Setiap orang yang mencintai semua hewan dicintai oleh seseorang"
+all x. (all y. Animal(y) => Loves(x, y)) => (exists y. Loves(y, x))`,o:{lm:'cnf'}},
+'CNF PL: B11 ⇔ (P12 ∨ P21)':{t:`B11 <=> (P12 | P21)`,o:{lm:'cnf'}},
+'Resolusi PL (Wumpus)':{t:`B11 <=> (P12 | P21)
+~B11
+? ~P12`,o:{lm:'res'}},
+'Resolusi FOL (West kriminal)':{t:`# AIMA: Colonel West is a criminal
+all x,y,z. American(x) & Weapon(y) & Sells(x,y,z) & Hostile(z) => Criminal(x)
+exists x. Owns(Nono,x) & Missile(x)
+all x. Missile(x) & Owns(Nono,x) => Sells(West,x,Nono)
+all x. Missile(x) => Weapon(x)
+all x. Enemy(x,America) => Hostile(x)
+American(West)
+Enemy(Nono,America)
+? Criminal(West)`,o:{lm:'res'}},
+'Resolusi FOL (Soal 3 PPT: Andi senang)':{t:`# Soal 3 PPT. Tulis langkah resolusi sebagai: Ci + Cj, θ = {...} → klausa baru
+all x. Lulus(x,KB) & Menang(x,Doorprize) => Senang(x)
+all x,y. (Belajar(x) | Beruntung(x)) => Lulus(x,y)
+~Belajar(Andi) & Beruntung(Andi)
+all x. Beruntung(x) => Menang(x,Doorprize)
+? Senang(Andi)`,o:{lm:'res'}},
+'Resolusi FOL (Socrates)':{t:`all x. Man(x) => Mortal(x)
+Man(Socrates)
+? Mortal(Socrates)`,o:{lm:'res'}},
+'Unifikasi: Knows(John,x) ~ Knows(y,Mother(y))':{t:`# huruf kecil = variabel, huruf besar = konstanta/fungsi
+Knows(John, x)
+Knows(y, Mother(y))`,o:{lm:'uni'}},
+'Unifikasi gagal: Knows(John,x) ~ Knows(x,Elizabeth)':{t:`# Gagal karena x dipakai di kedua kalimat
+# (perlu standardizing apart: ganti x jadi x2)
+Knows(John, x)
+Knows(x, Elizabeth)`,o:{lm:'uni'}},
+'Tabel kebenaran (Wumpus)':{t:`~P11
+B11 <=> (P12 | P21)
+~B11
+? ~P12`,o:{lm:'tt'}}},
+  opts:`<label>Mode <select id="lm"><option value="fc">Forward Chaining</option><option value="cnf">Konversi CNF</option><option value="res">Resolusi Refutasi</option><option value="uni">Unifikasi</option><option value="tt">Tabel Kebenaran</option></select></label>`,
+  notes:`<ul><li><b>PL</b>: simbol bernilai True/False, konektif ¬ ∧ ∨ ⇒ ⇔ (sama dengan logika di Matematika Diskrit). P⇒Q salah hanya jika P=T, Q=F.</li>
+<li><b>Entailment</b> KB ⊨ α: α benar di setiap model yang membuat KB benar. <b>Inferensi</b> KB ⊢ α: menurunkan α dengan aturan (Modus Ponens, And-Elimination, Resolusi). Sound + complete.</li>
+<li><b>PL vs FOL</b>: PL melihat dunia sebagai fakta; FOL melihat objek, relasi, fungsi, dengan kuantor ∀ (biasanya dengan ⇒) dan ∃ (biasanya dengan ∧). ¬∀x P ≡ ∃x ¬P.</li>
+<li><b>Forward chaining</b>: untuk Horn clause, data-driven: tiap fakta mengurangi count premis rule; count 0 → kesimpulan masuk agenda. Sound &amp; complete untuk Horn, waktu linear.</li>
+<li><b>CNF</b>: (1) hapus ⇔, (2) hapus ⇒, (3) dorong ¬ ke dalam, (4) standardisasi variabel, (5) skolemisasi, (6) hapus ∀, (7) distribusi ∨ atas ∧.</li>
+<li><b>Unifikasi</b>: cari substitusi θ (MGU) agar dua kalimat identik. Cek occurs: x tidak boleh diikat ke term yang memuat x.</li>
+<li><b>Resolusi refutasi</b>: buktikan KB ⊨ α dengan menunjukkan KB ∧ ¬α ⇒ klausa kosong □.</li></ul>
+<div class="sub">Sintaks: <code>~ &amp; | =&gt; &lt;=&gt;</code>, <code>all x. …</code>, <code>exists y. …</code>, query di baris <code>? α</code>.</div>`,
+  run(t){const m=$('#lm').value;({fc:runFC,cnf:runCNF,res:runRes,uni:runUnify,tt:runTT})[m](t)}
+};
+
+/* ======================= FUZZY ======================= */
+const NP={tri:3,trap:4,up:2,down:2,gauss:2};
+function mf(t,x){const p=t.p;switch(t.type){
+  case'tri':{const[a,b,c]=p;if(x===b)return 1;if(x<=a||x>=c)return 0;return x<b?(x-a)/(b-a):(c-x)/(c-b)}
+  case'trap':{const[a,b,c,d]=p;if(x>=b&&x<=c)return 1;if(x<=a||x>=d)return 0;return x<b?(x-a)/(b-a):(d-x)/(d-c)}
+  case'up':{const[a,b]=p;return x<=a?0:x>=b?1:(x-a)/(b-a)}
+  case'down':{const[a,b]=p;return x<=a?1:x>=b?0:(b-x)/(b-a)}
+  case'gauss':{const[c,s]=p;return Math.exp(-((x-c)**2)/(2*s*s))}}return 0}
+function inv(t,a){const p=t.p;if(t.type==='up')return p[0]+a*(p[1]-p[0]);if(t.type==='down')return p[1]-a*(p[1]-p[0]);
+  if(t.type==='trap'&&p[0]===p[1])return p[3]-a*(p[3]-p[2]);if(t.type==='trap'&&p[2]===p[3])return p[0]+a*(p[1]-p[0]);
+  throw Error(`Tsukamoto butuh fungsi keanggotaan output yang monoton (up/down/trap bahu). Term "${t.name}" tidak monoton.`)}
+function parseFZ(t){const V={},R=[],val={};let cur=null;
+  t.split('\n').forEach((raw,ln)=>{const l=raw.replace(/#.*/,'').trim();if(!l)return;let m;
+    if(m=l.match(/^(input|output)\s+(\w+)\s+(-?[\d.]+)\s+(-?[\d.]+)$/i)){cur=V[m[2]]={name:m[2],io:m[1].toLowerCase(),min:+m[3],max:+m[4],terms:{}};return}
+    if(/^rule\b/i.test(l)){m=l.match(/^rule\s+IF\s+(.+?)\s+THEN\s+(\w+)\s+IS\s+(\w+)$/i);if(!m)throw Error(`Rule baris ${ln+1} harus: rule IF a IS x AND b IS y THEN z IS w`);
+      R.push({src:l.replace(/^rule\s+/i,''),ante:m[1].split(/\s+OR\s+/i).map(g=>g.split(/\s+AND\s+/i).map(c=>{const k=c.trim().match(/^(\w+)\s+IS\s+(NOT\s+)?(\w+)$/i);if(!k)throw Error('Kondisi rule tidak valid: '+c);return{v:k[1],not:!!k[2],t:k[3]}})),ov:m[2],ot:m[3]});return}
+    if(m=l.match(/^nilai\s+(\w+)\s*=\s*(-?[\d.]+)$/i)){val[m[1]]=+m[2];return}
+    if(cur&&(m=l.match(/^(\w+)\s*(.*)$/))){const i=m[2].indexOf('='),a=i<0?m[2]:m[2].slice(0,i),ex=i<0?null:m[2].slice(i+1).trim(),w=a.trim().split(/\s+/).filter(Boolean);
+      const term={name:m[1],type:w[0]||null,p:w.slice(1).map(Number),ex};
+      if(term.type&&!NP[term.type])throw Error(`Tipe "${term.type}" tidak dikenal (tri, trap, up, down, gauss)`);
+      if(term.type&&term.p.length!==NP[term.type])throw Error(`${term.type} butuh ${NP[term.type]} parameter (baris ${ln+1})`);
+      if(!term.type&&ex==null)throw Error(`Term ${m[1]} butuh fungsi keanggotaan atau "= nilai"`);cur.terms[m[1]]=term;return}
+    throw Error(`Baris ${ln+1} tidak dikenali: ${l}`)});
+  R.forEach(r=>{r.ante.flat().forEach(c=>{if(!V[c.v]||!V[c.v].terms[c.t])throw Error(`Rule memakai ${c.v} IS ${c.t} yang belum didefinisikan`)});if(!V[r.ov]||!V[r.ov].terms[r.ot])throw Error(`Output ${r.ov} IS ${r.ot} belum didefinisikan`)});
+  Object.values(V).filter(v=>v.io==='input').forEach(v=>{if(val[v.name]==null)val[v.name]=(v.min+v.max)/2});return{V,R,val}}
+function sugZ(ex,val){const s=ex.replace(/[A-Za-z_]\w*/g,id=>{if(id in val)return'('+val[id]+')';throw Error('Variabel tidak dikenal di konsekuen Sugeno: '+id)});
+  if(!/^[\d.\s+\-*/()eE]*$/.test(s))throw Error('Konsekuen Sugeno hanya boleh angka dan + − × ÷');return Function('return ('+s+')')()}
+function plot(v,o={}){const W=460,H=196,L=34,R=12,T=14,B=28,X=x=>L+(x-v.min)/(v.max-v.min)*(W-L-R),Y=y=>T+(1-y)*(H-T-B);let g='';
+  g+=`<line class="ax" x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}"/><line class="ax" x1="${L}" y1="${Y(0)}" x2="${L}" y2="${Y(1)}"/>`;
+  [0,.5,1].forEach(y=>g+=`<text class="tx s" x="${L-14}" y="${Y(y)}">${y}</text>`);
+  for(let k=0;k<=4;k++){const x=v.min+(v.max-v.min)*k/4;g+=`<text class="tx s" x="${X(x)}" y="${H-10}">${+x.toFixed(2)}</text>`}
+  (o.fills||[]).forEach(f=>g+=`<polygon points="${f.pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" style="fill:${f.c};opacity:.22"/>`);
+  Object.values(v.terms).forEach((t,k)=>{if(!t.type)return;let pts='',bx=v.min,bm=-1;for(let i=0;i<=160;i++){const x=v.min+(v.max-v.min)*i/160,m=mf(t,x);pts+=X(x)+','+Y(m)+' ';if(m>bm+1e-9){bm=m;bx=x}}
+    g+=`<polyline class="mfl${o.dash?' dash':''}" points="${pts}" style="stroke:${PAL[k%8]}"/><text class="tx s" x="${Math.min(W-40,Math.max(L+30,X(bx)))}" y="${Y(1)-2}" style="fill:${PAL[k%8]}">${esc(t.name)}</text>`});
+  if(o.agg)g+=`<polygon points="${X(v.min)},${Y(0)} ${o.agg.map(([x,y])=>X(x)+','+Y(y)).join(' ')} ${X(v.max)},${Y(0)}" style="fill:#ff2e7e;opacity:.35;stroke:#ff2e7e;stroke-width:2"/>`;
+  (o.h||[]).forEach(h=>g+=`<line x1="${L}" y1="${Y(h.a)}" x2="${X(h.z)}" y2="${Y(h.a)}" style="stroke:${h.c};stroke-dasharray:4 4;stroke-width:1.5"/><line x1="${X(h.z)}" y1="${Y(h.a)}" x2="${X(h.z)}" y2="${Y(0)}" style="stroke:${h.c};stroke-width:2"/><circle cx="${X(h.z)}" cy="${Y(h.a)}" r="4" style="fill:${h.c}"/><text class="tx s" x="${X(h.z)}" y="${Y(h.a)-10}">${esc(h.lab)}</text>`);
+  if(o.mark!=null)g+=`<line x1="${X(o.mark)}" y1="${Y(0)}" x2="${X(o.mark)}" y2="${Y(1.02)}" style="stroke:#ff2e7e;stroke-width:2.5"/>`;
+  (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="5" style="fill:${d.c}"/><text class="tx s" x="${Math.min(W-26,X(d.x)+28)}" y="${Y(d.y)}">${f2(d.y)}</text>`);
+  return`<svg viewBox="0 0 ${W} ${H}" class="plot">${g}</svg>`}
+function runFZ(t,keepEnd,fromSlider){const P=parseFZ(t),method=$('#fm').value,ins=Object.values(P.V).filter(v=>v.io==='input'),out=Object.values(P.V).find(v=>v.io==='output');
+  if(!out)throw Error('Butuh satu blok output');if(!P.R.length)throw Error('Butuh minimal satu rule');
+  const mu={};ins.forEach(v=>{mu[v.name]={};Object.values(v.terms).forEach(tm=>{if(!tm.type)throw Error('Input '+v.name+' butuh fungsi keanggotaan');mu[v.name][tm.name]=mf(tm,P.val[v.name])})});
+  const rs=P.R.map(r=>{const parts=r.ante.map(g=>g.map(c=>({...c,m:c.not?1-mu[c.v][c.t]:mu[c.v][c.t]}))),a=Math.max(...parts.map(g=>Math.min(...g.map(c=>c.m)))),tm=out.terms[r.ot];let z=null;
+    if(method==='sugeno'){if(tm.ex==null)throw Error(`Sugeno: term output "${tm.name}" butuh konsekuen, tulis mis. "${tm.name} = 20" atau "= 2*suhu + 10"`);z=sugZ(tm.ex,P.val)}
+    if(method==='tsukamoto'){if(!tm.type)throw Error('Tsukamoto butuh fungsi keanggotaan output monoton');z=inv(tm,a)}
+    if(method==='mamdani'&&!tm.type)throw Error(`Mamdani butuh fungsi keanggotaan untuk term output "${tm.name}"`);return{r,parts,a,z,tm}});
+  const expr=x=>{const g=x.parts.map(g=>g.length>1?`min(${g.map(c=>f2(c.m)).join(', ')})`:f2(g[0].m));return g.length>1?`max(${g.join(', ')})`:g[0]};
+  let res,agg=null;if(method==='mamdani'){agg=[];let sn=0,sd=0;for(let i=0;i<=400;i++){const z=out.min+(out.max-out.min)*i/400,m=Math.max(0,...rs.map(x=>Math.min(x.a,mf(x.tm,z))));agg.push([z,m]);sn+=z*m;sd+=m}res=sd?sn/sd:NaN}
+  else{const sd=rs.reduce((s,x)=>s+x.a,0);res=sd?rs.reduce((s,x)=>s+x.a*x.z,0)/sd:NaN}
+  const S=[{msg:'1. Fuzzifikasi: '+ins.map(v=>`${v.name}=${P.val[v.name]} → `+Object.keys(mu[v.name]).map(k=>`μ${k}=${f2(mu[v.name][k])}`).join(', ')).join('  |  '),st:0}];
+  rs.forEach((x,i)=>S.push({msg:`2. Rule ${i+1}: ${x.r.src}\nα${i+1} = ${expr(x)} = ${f2(x.a)}`+(method==='sugeno'?`;  z${i+1} = ${x.tm.ex} = ${f2(x.z)}`:method==='tsukamoto'?`;  z${i+1} = invers μ${x.tm.name}(${f2(x.a)}) = ${f2(x.z)}`:`;  potong μ${x.tm.name} setinggi ${f2(x.a)} (min)`),st:1,ri:i}));
+  if(method==='mamdani')S.push({msg:'3. Agregasi: gabungkan semua daerah terpotong dengan MAX',st:2});
+  S.push({msg:`${method==='mamdani'?'4':'3'}. Defuzzifikasi `+(method==='mamdani'?'centroid: z* = Σ z·μ(z) / Σ μ(z)':`rata-rata terbobot: z* = Σ αᵢ·zᵢ / Σ αᵢ = (${rs.map(x=>f2(x.a)+'·'+f2(x.z)).join(' + ')}) / (${rs.map(x=>f2(x.a)).join(' + ')})`)+`\n✔ ${out.name} = ${f2(res)}`,st:3,good:1});
+  if(!fromSlider){extra.innerHTML=ins.map(v=>`<label>${esc(v.name)}<input type="range" data-v="${esc(v.name)}" min="${v.min}" max="${v.max}" step="${(v.max-v.min)/200}" value="${P.val[v.name]}"><b>${P.val[v.name]}</b></label>`).join('')}
+  load(S,s=>{const rv=s.st>=2?rs.length-1:s.st===1?s.ri:-1;
+    let h=`<div class="plots">`+ins.map(v=>`<figure><figcaption>Input: ${esc(v.name)} = ${P.val[v.name]}</figcaption>${plot(v,{mark:P.val[v.name],dots:Object.values(v.terms).map((tm,k)=>({x:P.val[v.name],y:mu[v.name][tm.name],c:PAL[k%8]}))})}</figure>`).join('');
+    const oi=x=>Object.keys(out.terms).indexOf(x.tm.name),vis=rs.filter((_,i)=>i<=rv);let po={};
+    if(method==='mamdani')po={dash:1,fills:vis.map(x=>({c:PAL[oi(x)%8],pts:[[out.min,0],...Array.from({length:121},(_,i)=>{const z=out.min+(out.max-out.min)*i/120;return[z,Math.min(x.a,mf(x.tm,z))]}),[out.max,0]]})),agg:s.st>=2?agg:null};
+    else po={dash:method==='sugeno',h:vis.filter(x=>x.z>=out.min&&x.z<=out.max).map(x=>({a:x.a,z:x.z,c:PAL[oi(x)%8],lab:'z'+(rs.indexOf(x)+1)}))};
+    if(s.st===3)po.mark=res;
+    h+=`<figure><figcaption>Output: ${esc(out.name)} (${method})</figcaption>${plot(out,po)}</figure></div>`;
+    h+=`<table class="t"><tr><th>#</th><th>Rule</th><th>α</th><th></th>${method!=='mamdani'?'<th>z</th>':''}</tr>`+rs.map((x,i)=>`<tr class="${i===s.ri&&s.st===1?'on':''}"><td>${i+1}</td><td class="l">${esc(x.r.src)}</td><td>${i<=rv?f2(x.a):''}</td><td><div class="bars"><i style="width:${i<=rv?x.a*100:0}%"></i></div></td>${method!=='mamdani'?`<td>${i<=rv?f2(x.z):''}</td>`:''}</tr>`).join('')+'</table>';
+    if(s.st===3)h+=`<div class="big">${esc(out.name)} = ${f2(res)}</div>`;viz.innerHTML=h},keepEnd)}
+extra.addEventListener('input',e=>{const r=e.target.closest('input[data-v]');if(!r||tab!=='fuzzy')return;const v=r.dataset.v,x=+(+r.value).toFixed(3);r.nextElementSibling.textContent=x;
+  const re=new RegExp('^nilai\\s+'+v+'\\s*=.*$','mi');code.value=re.test(code.value)?code.value.replace(re,`nilai ${v} = ${x}`):code.value+`\nnilai ${v} = ${x}`;gutter();save();
+  try{errEl.textContent='';runFZ(code.value,true,true)}catch(err){errEl.textContent='⚠ '+err.message}});
+const FZ={
+  presets:{
+'Kipas angin (Mamdani / Sugeno)':{t:`# input <nama> <min> <max>, lalu term-termnya
+input suhu 0 40
+  dingin trap 0 0 15 22
+  hangat tri 18 25 32
+  panas  trap 28 34 40 40
+input lembap 0 100
+  kering trap 0 0 30 50
+  normal tri 30 50 70
+  basah  trap 50 70 100 100
+# term output: fungsi keanggotaan (Mamdani) = konsekuen (Sugeno)
+output kipas 0 100
+  lambat trap 0 0 20 45 = 20
+  sedang tri 30 50 70 = 50
+  cepat  trap 55 80 100 100 = 2*suhu + 20
+rule IF suhu IS dingin THEN kipas IS lambat
+rule IF suhu IS hangat AND lembap IS kering THEN kipas IS lambat
+rule IF suhu IS hangat AND lembap IS normal THEN kipas IS sedang
+rule IF suhu IS hangat AND lembap IS basah THEN kipas IS cepat
+rule IF suhu IS panas OR lembap IS basah THEN kipas IS cepat
+nilai suhu = 30
+nilai lembap = 62`,o:{fm:'mamdani'}},
+'Mesin cuci (Soal 4 PPT, Mamdani)':{t:`# Soal 4 PPT: mesin cuci (Mamdani). PPT: z* ≈ 781 (centroid dari 0; eksak ≈ 782,6)
+input pakaian 0 100
+  sedikit down 40 80
+  banyak  up 40 80
+input kotor 0 100
+  rendah down 40 50
+  sedang  tri 40 50 60
+  tinggi  up 50 60
+output putaran 0 1200
+  lambat down 500 1200
+  cepat  up 500 1200
+rule IF pakaian IS sedikit AND kotor IS rendah THEN putaran IS lambat
+rule IF pakaian IS sedikit AND kotor IS sedang THEN putaran IS lambat
+rule IF pakaian IS sedikit AND kotor IS tinggi THEN putaran IS cepat
+rule IF pakaian IS banyak AND kotor IS rendah THEN putaran IS lambat
+rule IF pakaian IS banyak AND kotor IS sedang THEN putaran IS cepat
+rule IF pakaian IS banyak AND kotor IS tinggi THEN putaran IS cepat
+nilai pakaian = 50
+nilai kotor = 58`,o:{fm:'mamdani'}},
+'Mesin cuci (Soal 5 PPT, Sugeno)':{t:`# Soal 5 PPT: mesin cuci (Sugeno orde-1). z* = Σα·z / Σα
+input pakaian 0 100
+  sedikit down 40 80
+  banyak  up 40 80
+input kotor 0 100
+  rendah down 40 50
+  sedang  tri 40 50 60
+  tinggi  up 50 60
+output putaran 500 1200
+  z1 down 500 1200 = 500
+  z2 down 500 1200 = 10*kotor + 100
+  z3 down 500 1200 = 10*kotor + 200
+  z4 down 500 1200 = 5*pakaian + 2*kotor
+  z5 down 500 1200 = 5*pakaian + 4*kotor + 100
+  z6 down 500 1200 = 5*pakaian + 5*kotor + 300
+rule IF pakaian IS sedikit AND kotor IS rendah THEN putaran IS z1
+rule IF pakaian IS sedikit AND kotor IS sedang THEN putaran IS z2
+rule IF pakaian IS sedikit AND kotor IS tinggi THEN putaran IS z3
+rule IF pakaian IS banyak AND kotor IS rendah THEN putaran IS z4
+rule IF pakaian IS banyak AND kotor IS sedang THEN putaran IS z5
+rule IF pakaian IS banyak AND kotor IS tinggi THEN putaran IS z6
+nilai pakaian = 50
+nilai kotor = 58`,o:{fm:'sugeno'}},
+'Produksi barang (Tsukamoto)':{t:`# Contoh klasik: permintaan & persediaan → produksi
+input permintaan 1000 5000
+  turun down 1000 5000
+  naik  up 1000 5000
+input persediaan 100 600
+  sedikit down 100 600
+  banyak  up 100 600
+# Tsukamoto: output harus monoton (up/down)
+output produksi 2000 7000
+  berkurang down 2000 7000 = permintaan - persediaan
+  bertambah up 2000 7000 = 1.25*permintaan - persediaan
+rule IF permintaan IS turun AND persediaan IS banyak THEN produksi IS berkurang
+rule IF permintaan IS turun AND persediaan IS sedikit THEN produksi IS berkurang
+rule IF permintaan IS naik AND persediaan IS banyak THEN produksi IS bertambah
+rule IF permintaan IS naik AND persediaan IS sedikit THEN produksi IS bertambah
+nilai permintaan = 4000
+nilai persediaan = 300`,o:{fm:'tsukamoto'}},
+'Produksi barang (Sugeno orde-1)':{t:`input permintaan 1000 5000
+  turun down 1000 5000
+  naik  up 1000 5000
+input persediaan 100 600
+  sedikit down 100 600
+  banyak  up 100 600
+output produksi 2000 7000
+  berkurang down 2000 7000 = permintaan - persediaan
+  bertambah up 2000 7000 = 1.25*permintaan - persediaan
+rule IF permintaan IS turun AND persediaan IS banyak THEN produksi IS berkurang
+rule IF permintaan IS turun AND persediaan IS sedikit THEN produksi IS berkurang
+rule IF permintaan IS naik AND persediaan IS banyak THEN produksi IS bertambah
+rule IF permintaan IS naik AND persediaan IS sedikit THEN produksi IS bertambah
+nilai permintaan = 4000
+nilai persediaan = 300`,o:{fm:'sugeno'}}},
+  opts:`<label>Metode <select id="fm"><option value="mamdani">Mamdani</option><option value="sugeno">Sugeno</option><option value="tsukamoto">Tsukamoto</option></select></label>`,
+  notes:`<ul><li><b>Crisp</b>: anggota atau bukan (0/1). <b>Fuzzy</b>: derajat keanggotaan μ ∈ [0,1].</li>
+<li>Fungsi keanggotaan: segitiga (a,b,c), trapesium (a,b,c,d), linear naik/turun, Gauss. Contoh segitiga: μ = (x−a)/(b−a) untuk a≤x≤b, (c−x)/(c−b) untuk b≤x≤c.</li>
+<li>Operasi: <b>AND</b> = min(μA, μB), <b>OR</b> = max(μA, μB), <b>NOT</b> = 1 − μA.</li>
+<li>Alur: fuzzifikasi → evaluasi rule (α-predikat) → implikasi/agregasi → defuzzifikasi.</li></ul>
+<table><tr><th></th><th>Mamdani</th><th>Sugeno</th><th>Tsukamoto</th></tr>
+<tr><td>Konsekuen</td><td>Himpunan fuzzy</td><td>Konstanta (orde-0) atau fungsi linear (orde-1)</td><td>Himpunan fuzzy monoton</td></tr>
+<tr><td>Implikasi</td><td>MIN (potong μ setinggi α)</td><td>z = konstanta/fungsi</td><td>z = invers μ(α)</td></tr>
+<tr><td>Agregasi</td><td>MAX</td><td>—</td><td>—</td></tr>
+<tr><td>Defuzzifikasi</td><td>Centroid Σzμ(z)/Σμ(z) (atau MOM, bisektor)</td><td>Σαz / Σα</td><td>Σαz / Σα</td></tr>
+<tr><td>Ciri</td><td>Intuitif, mirip manusia, komputasi berat</td><td>Efisien, cocok optimasi/adaptif</td><td>Output tegas tiap rule, harus monoton</td></tr></table>
+<div class="sub">Sintaks: <code>input nama min max</code>, term <code>tri/trap/up/down/gauss</code>, konsekuen Sugeno <code>= nilai</code>, <code>rule IF … AND/OR … THEN …</code>, <code>nilai x = 30</code>. Geser slider di kanan untuk mengubah input.</div>`,
+  run(t,k){runFZ(t,k)}
+};
+
+const CODE={"csp": {"py": {"Backtracking: peta Australia": "# Backtracking murni (DFS, 1 variabel per level)\n# viz_var(nama) dan viz_value(nama) mengembalikan indeks.\nfrom viz import *\n\nnames = [\"WA\", \"NT\", \"SA\", \"Q\", \"NSW\", \"V\", \"T\"]\npairs = [(\"WA\",\"NT\"), (\"WA\",\"SA\"), (\"NT\",\"SA\"), (\"NT\",\"Q\"), (\"SA\",\"Q\"),\n         (\"SA\",\"NSW\"), (\"SA\",\"V\"), (\"Q\",\"NSW\"), (\"NSW\",\"V\")]\ncoords = {\"WA\":(8,45), \"NT\":(38,15), \"SA\":(45,55), \"Q\":(72,20),\n          \"NSW\":(80,58), \"V\":(66,82), \"T\":(74,100)}\n\nn = len(names)\nfor nm in names: viz_var(nm)            # indeks node = urutan deklarasi\ncolors = [\"R\", \"G\", \"B\"]\nfor c in colors: viz_value(c)           # indeks warna = 0, 1, 2\nadj = [[] for _ in range(n)]\nfor a, b in pairs:\n    i, j = names.index(a), names.index(b)\n    viz_edge(i, j); adj[i].append(j); adj[j].append(i)\nfor nm, (x, y) in coords.items(): viz_pos(names.index(nm), x, y)\n\ncolor = {}\ndef ok(v, c):\n    return all(color.get(u) != c for u in adj[v])\n\ndef bt(i):\n    if i == n:\n        viz_solved(); return True\n    for c in range(len(colors)):\n        if ok(i, c):\n            color[i] = c; viz_assign(i, c)\n            if bt(i + 1): return True\n            del color[i]; viz_unassign(i)\n    return False\n\nbt(0)\n", "Forward Checking + MRV": "# Backtracking + Forward Checking + heuristik MRV (seri: Degree)\nfrom viz import *\n\nnames = [\"WA\", \"NT\", \"SA\", \"Q\", \"NSW\", \"V\", \"T\"]\npairs = [(\"WA\",\"NT\"), (\"WA\",\"SA\"), (\"NT\",\"SA\"), (\"NT\",\"Q\"), (\"SA\",\"Q\"),\n         (\"SA\",\"NSW\"), (\"SA\",\"V\"), (\"Q\",\"NSW\"), (\"NSW\",\"V\")]\ncoords = {\"WA\":(8,45), \"NT\":(38,15), \"SA\":(45,55), \"Q\":(72,20),\n          \"NSW\":(80,58), \"V\":(66,82), \"T\":(74,100)}\n\nn = len(names)\nfor nm in names: viz_var(nm)\ncolors = [\"R\", \"G\", \"B\"]\nfor c in colors: viz_value(c)\nadj = [[] for _ in range(n)]\nfor a, b in pairs:\n    i, j = names.index(a), names.index(b)\n    viz_edge(i, j); adj[i].append(j); adj[j].append(i)\nfor nm, (x, y) in coords.items(): viz_pos(names.index(nm), x, y)\n\ndom = [set(range(len(colors))) for _ in range(n)]\nasg = {}\n\ndef bt():\n    if len(asg) == n:\n        viz_solved(); return True\n    free = [u for u in range(n) if u not in asg]\n    v = min(free, key=lambda u: (len(dom[u]), -len([w for w in adj[u] if w not in asg])))\n    viz_note(f\"MRV memilih {names[v]} (sisa nilai: {len(dom[v])})\")\n    for c in sorted(dom[v]):\n        asg[v] = c; viz_assign(v, c)\n        removed, good = [], True\n        for u in adj[v]:\n            if u not in asg and c in dom[u]:\n                dom[u].remove(c); removed.append((u, c)); viz_prune(u, c)\n                if not dom[u]:\n                    viz_fail(u); good = False; break\n        if good and bt(): return True\n        for u, x in removed:\n            dom[u].add(x); viz_restore(u, x)\n        del asg[v]; viz_unassign(v)\n    return False\n\nbt()\n", "AC-3 (kasus WA=R, Q=G)": "# AC-3 mendeteksi kegagalan yang tidak terlihat oleh Forward Checking\nfrom collections import deque\nfrom viz import *\n\nnames = [\"WA\", \"NT\", \"SA\", \"Q\", \"NSW\", \"V\", \"T\"]\npairs = [(\"WA\",\"NT\"), (\"WA\",\"SA\"), (\"NT\",\"SA\"), (\"NT\",\"Q\"), (\"SA\",\"Q\"),\n         (\"SA\",\"NSW\"), (\"SA\",\"V\"), (\"Q\",\"NSW\"), (\"NSW\",\"V\")]\ncoords = {\"WA\":(8,45), \"NT\":(38,15), \"SA\":(45,55), \"Q\":(72,20),\n          \"NSW\":(80,58), \"V\":(66,82), \"T\":(74,100)}\n\nn = len(names)\nfor nm in names: viz_var(nm)\ncolors = [\"R\", \"G\", \"B\"]\nfor c in colors: viz_value(c)\nadj = [[] for _ in range(n)]\nfor a, b in pairs:\n    i, j = names.index(a), names.index(b)\n    viz_edge(i, j); adj[i].append(j); adj[j].append(i)\nfor nm, (x, y) in coords.items(): viz_pos(names.index(nm), x, y)\n\ndom = [set(range(3)) for _ in range(n)]\ndef fix(v, keep):                      # constraint unary\n    for c in sorted(dom[v] - {keep}):\n        dom[v].remove(c); viz_prune(v, c)\nfix(names.index(\"WA\"), 0)              # WA = R\nfix(names.index(\"Q\"), 1)               # Q  = G\nviz_note(\"Constraint unary: WA = R dan Q = G. Jalankan AC-3 ...\")\n\ndef revise(xi, xj):\n    changed = False\n    for a in sorted(dom[xi]):\n        if not any(a != b for b in dom[xj]):   # tidak ada pasangan di D(xj)\n            dom[xi].remove(a); viz_prune(xi, a); changed = True\n    return changed\n\nq = deque((i, j) for i in range(n) for j in adj[i])\nwhile q:\n    xi, xj = q.popleft()\n    viz_check(xi, xj)\n    if revise(xi, xj):\n        if not dom[xi]:\n            viz_fail(xi); break\n        for xk in adj[xi]:\n            if xk != xj: q.append((xk, xi))\n", "Backtracking: siklus 5 node, 2 warna (mundur)": "# Siklus ganjil tidak bisa diwarnai 2 warna → backtracking mundur sampai semua cabang habis\nfrom viz import *\n\nn = 5\nfor nm in \"ABCDE\": viz_var(nm)\nfor c in [\"R\", \"G\"]: viz_value(c)\nadj = [[] for _ in range(n)]\nfor i in range(n):\n    j = (i + 1) % n\n    viz_edge(i, j); adj[i].append(j); adj[j].append(i)\nfor i, (x, y) in enumerate([(50,5), (92,40), (75,92), (25,92), (8,40)]): viz_pos(i, x, y)\n\ncolor = {}\ndef bt(i):\n    if i == n:\n        viz_solved(); return True\n    for c in range(2):\n        if all(color.get(u) != c for u in adj[i]):\n            color[i] = c; viz_assign(i, c)\n            if bt(i + 1): return True\n            del color[i]; viz_unassign(i)\n    viz_fail(i)\n    return False\n\nbt(0)\n", "Crossword (Soal 1 PPT): BT + FC + AllDiff": "# Soal 1 PPT: isi crossword, setiap kata hanya sekali. BT + Forward Checking.\n# Variabel = slot kata, domain = kata sepanjang slot, edge = dua slot berbagi kotak.\n# viz_hide(v, nilai) = buang nilai dari domain awal tanpa membuat langkah.\nfrom viz import *\n\nW = [\"AFT\", \"ALE\", \"EEL\", \"LEE\", \"TIE\",\n     \"HEEL\", \"HIKE\", \"KEEL\", \"KNOT\", \"LINE\",\n     \"HOSES\", \"LASER\", \"SAILS\", \"SHEET\", \"STEER\"]\n# (nama, baris, kolom, arah, panjang)\nslots = [(\"1A\", 0, 0, \"A\", 5), (\"2D\", 0, 2, \"D\", 5), (\"3D\", 0, 4, \"D\", 5), (\"4A\", 2, 1, \"A\", 4),\n         (\"5D\", 2, 3, \"D\", 4), (\"6D\", 3, 0, \"D\", 3), (\"7A\", 3, 2, \"A\", 3), (\"8A\", 4, 0, \"A\", 5)]\nposisi = [(50, 4), (12, 38), (88, 38), (50, 38), (88, 72), (12, 98), (50, 66), (50, 98)]\nn = len(slots)\n\nfor w in W: viz_value(w)\nfor i, s in enumerate(slots):\n    viz_var(s[0]); viz_pos(i, posisi[i][0], posisi[i][1])\n\nkotak = []                                    # kotak yang dilewati tiap slot\nfor (_, r, c, d, p) in slots:\n    kotak.append([(r, c + k) if d == \"A\" else (r + k, c) for k in range(p)])\ntetangga = [[] for _ in range(n)]             # (slot lain, huruf ke-a milikku = huruf ke-b miliknya)\nfor i in range(n):\n    for j in range(i + 1, n):\n        for a, p in enumerate(kotak[i]):\n            if p in kotak[j]:\n                b = kotak[j].index(p)\n                tetangga[i].append((j, a, b)); tetangga[j].append((i, b, a))\n                viz_edge(i, j)\n\ndom = [set() for _ in range(n)]\nfor i in range(n):\n    for w in range(len(W)):\n        if len(W[w]) == slots[i][4]: dom[i].add(w)\n        else: viz_hide(i, w)                  # domain awal = kata sepanjang slot\n\nurutan = [0, 1, 2, 3, 6, 4, 7, 5]             # 1A, 2D, 3D, 4A, 7A, 5D, 8A, 6D\nisi = {}\n\ndef forward_check(i, w):\n    dibuang = []\n    for j, a, b in tetangga[i]:               # constraint huruf di kotak silang\n        if j in isi: continue\n        for x in sorted(dom[j]):\n            if W[x][b] != W[w][a]:\n                dom[j].discard(x); dibuang.append((j, x)); viz_prune(j, x)\n    for j in range(n):                        # AllDiff: kata tidak boleh dipakai dua kali\n        if j != i and j not in isi and w in dom[j]:\n            dom[j].discard(w); dibuang.append((j, w)); viz_prune(j, w)\n    return dibuang\n\ndef solve(d):\n    if d == len(urutan):\n        viz_solved()\n        return True\n    i = urutan[d]\n    for w in sorted(dom[i]):\n        isi[i] = w\n        viz_assign(i, w)\n        dibuang = forward_check(i, w)\n        kosong = [j for j in range(n) if j not in isi and not dom[j]]\n        if not kosong:\n            if solve(d + 1): return True\n        else:\n            viz_fail(kosong[0])               # FC mendeteksi domain kosong\n        for j, x in dibuang:\n            dom[j].add(x); viz_restore(j, x)\n        del isi[i]\n        viz_unassign(i)\n    return False\n\nsolve(0)\nprint({slots[i][0]: W[w] for i, w in sorted(isi.items())})\n"}, "c": {"Backtracking: peta Australia": "#include <stdio.h>\n#include <viz>\n\nint n = 7, K = 3;\nint adj[49];\nint color[7];\n\nvoid link(int a, int b) { adj[a * 7 + b] = 1; adj[b * 7 + a] = 1; viz_edge(a, b); }\n\nint ok(int v, int c) {\n  for (int u = 0; u < n; u++)\n    if (adj[v * 7 + u] && color[u] == c) return 0;\n  return 1;\n}\n\nint bt(int i) {\n  if (i == n) { viz_solved(); return 1; }\n  for (int c = 0; c < K; c++) {\n    if (ok(i, c)) {\n      color[i] = c; viz_assign(i, c);\n      if (bt(i + 1)) return 1;\n      color[i] = -1; viz_unassign(i);\n    }\n  }\n  return 0;\n}\n\nint main() {\n  int WA = viz_var(\"WA\"), NT = viz_var(\"NT\"), SA = viz_var(\"SA\"), Q = viz_var(\"Q\");\n  int NSW = viz_var(\"NSW\"), V = viz_var(\"V\"), T = viz_var(\"T\");\n  viz_value(\"R\"); viz_value(\"G\"); viz_value(\"B\");\n  link(WA, NT); link(WA, SA); link(NT, SA); link(NT, Q); link(SA, Q);\n  link(SA, NSW); link(SA, V); link(Q, NSW); link(NSW, V);\n  viz_pos(WA, 8, 45); viz_pos(NT, 38, 15); viz_pos(SA, 45, 55); viz_pos(Q, 72, 20);\n  viz_pos(NSW, 80, 58); viz_pos(V, 66, 82); viz_pos(T, 74, 100);\n  for (int i = 0; i < n; i++) color[i] = -1;\n  bt(0);\n  printf(\"selesai\\n\");\n  return 0;\n}\n", "Forward Checking": "#include <stdio.h>\n#include <viz>\n\nint n = 7, K = 3;\nint adj[49];\nint color[7];\nint dom[21];            // dom[v*3 + c] = 1 jika warna c masih legal untuk v\n\nvoid link(int a, int b) { adj[a * 7 + b] = 1; adj[b * 7 + a] = 1; viz_edge(a, b); }\n\nint fc(int i) {\n  if (i == n) { viz_solved(); return 1; }\n  for (int c = 0; c < K; c++) {\n    if (!dom[i * 3 + c]) continue;\n    color[i] = c; viz_assign(i, c);\n    int removed[7];\n    for (int u = 0; u < n; u++) removed[u] = 0;\n    int good = 1;\n    for (int u = 0; u < n && good; u++) {\n      if (adj[i * 7 + u] && color[u] < 0 && dom[u * 3 + c]) {\n        dom[u * 3 + c] = 0; removed[u] = 1; viz_prune(u, c);\n        int left = 0;\n        for (int k = 0; k < K; k++) left += dom[u * 3 + k];\n        if (left == 0) { viz_fail(u); good = 0; }\n      }\n    }\n    if (good && fc(i + 1)) return 1;\n    for (int u = 0; u < n; u++)\n      if (removed[u]) { dom[u * 3 + c] = 1; viz_restore(u, c); }\n    color[i] = -1; viz_unassign(i);\n  }\n  return 0;\n}\n\nint main() {\n  int WA = viz_var(\"WA\"), NT = viz_var(\"NT\"), SA = viz_var(\"SA\"), Q = viz_var(\"Q\");\n  int NSW = viz_var(\"NSW\"), V = viz_var(\"V\"), T = viz_var(\"T\");\n  viz_value(\"R\"); viz_value(\"G\"); viz_value(\"B\");\n  link(WA, NT); link(WA, SA); link(NT, SA); link(NT, Q); link(SA, Q);\n  link(SA, NSW); link(SA, V); link(Q, NSW); link(NSW, V);\n  viz_pos(WA, 8, 45); viz_pos(NT, 38, 15); viz_pos(SA, 45, 55); viz_pos(Q, 72, 20);\n  viz_pos(NSW, 80, 58); viz_pos(V, 66, 82); viz_pos(T, 74, 100);\n  for (int i = 0; i < n; i++) color[i] = -1;\n  for (int i = 0; i < 21; i++) dom[i] = 1;\n  fc(0);\n  return 0;\n}\n"}}, "minimax": {"py": {"Minimax": "# Pohon = list bersarang, angka = daun (utilitas)\nfrom viz import *\n\ntree = [[3, 12, 8], [2, 4, 6], [14, 5, 2]]\n\ndef minimax(node, is_max):\n    if isinstance(node, int):\n        viz_leaf(node); return node\n    viz_enter(is_max)\n    best = float(\"-inf\") if is_max else float(\"inf\")\n    for child in node:\n        v = minimax(child, not is_max)\n        best = max(best, v) if is_max else min(best, v)\n    viz_leave(best)\n    return best\n\nprint(\"nilai root =\", minimax(tree, True))\n", "Alpha-Beta Pruning": "# Alpha-beta: panggil viz_cut(n) saat memangkas n cabang tersisa\nfrom viz import *\n\ntree = [[3, 12, 8], [2, 4, 6], [14, 5, 2]]\nINF = float(\"inf\")\n\ndef ab(node, is_max, a, b):\n    if isinstance(node, int):\n        viz_leaf(node); return node\n    viz_enter(is_max); viz_ab(a, b)\n    best = -INF if is_max else INF\n    for i, child in enumerate(node):\n        v = ab(child, not is_max, a, b)\n        if is_max:\n            best = max(best, v); a = max(a, best)\n        else:\n            best = min(best, v); b = min(b, best)\n        viz_ab(a, b)\n        if a >= b:\n            viz_cut(len(node) - i - 1)\n            break\n    viz_leave(best)\n    return best\n\nprint(\"nilai root =\", ab(tree, True, -INF, INF))\n", "Alpha-Beta (kedalaman 4)": "from viz import *\n\ntree = [[[[5, 6], [7, 4, 5]], [[3]]],\n        [[[6], [6, 9]], [[7]]],\n        [[[5]], [[9, 8], [6]]]]\nINF = float(\"inf\")\n\ndef ab(node, is_max, a, b):\n    if isinstance(node, int):\n        viz_leaf(node); return node\n    viz_enter(is_max); viz_ab(a, b)\n    best = -INF if is_max else INF\n    for i, child in enumerate(node):\n        v = ab(child, not is_max, a, b)\n        if is_max: best = max(best, v); a = max(a, best)\n        else:      best = min(best, v); b = min(b, best)\n        viz_ab(a, b)\n        if a >= b:\n            viz_cut(len(node) - i - 1); break\n    viz_leave(best)\n    return best\n\nab(tree, True, -INF, INF)\n", "Alpha-Beta Soal 2 PPT (notasi v, α, β)": "# Soal 2 PPT: root MAX, empat anak MIN, masing-masing empat daun. α = −1000, β = 1000.\n# MAX: v = max(v, anak) → α = max(α, v) → prune jika v ≥ β\n# MIN: v = min(v, anak) → β = min(β, v) → prune jika v ≤ α\nfrom viz import *\n\npohon = [[2, 7, 9, 13], [14, 5, 4, 6], [7, 1, 3, 6], [3, 12, 8, 2]]\nINF = 1000\n\ndef alphabeta(node, is_max, alpha, beta):\n    if not isinstance(node, list):            # daun\n        viz_leaf(node)\n        return node\n    viz_enter(is_max)\n    viz_ab(alpha, beta)                       # α, β diturunkan dari induk\n    if is_max:\n        v = -INF\n        for k, anak in enumerate(node):\n            v = max(v, alphabeta(anak, False, alpha, beta))\n            alpha = max(alpha, v)\n            viz_ab(alpha, beta)\n            if v >= beta:                     # MAX: prune jika v >= beta\n                viz_cut(len(node) - k - 1)\n                break\n    else:\n        v = INF\n        for k, anak in enumerate(node):\n            v = min(v, alphabeta(anak, True, alpha, beta))\n            beta = min(beta, v)\n            viz_ab(alpha, beta)\n            if v <= alpha:                    # MIN: prune jika v <= alpha\n                viz_cut(len(node) - k - 1)\n                break\n    viz_leave(v)                              # v dikembalikan ke induk\n    return v\n\nprint(\"nilai root =\", alphabeta(pohon, True, -INF, INF))\n", "4 level, 16 daun (contoh Minimax PPT)": "# Contoh PPT: MAX → MIN → MAX → MIN, 16 daun. Minimax = 5; α-β hanya mengunjungi 7 daun.\n# Ubah PAKAI_AB menjadi False untuk melihat minimax murni (16 daun).\nfrom viz import *\n\npohon = [[[[5, 6], [4, 7]], [[7, 6], [1, -9]]],\n         [[[1, 0], [0, -4]], [[4, -1], [2, -3]]]]\nPAKAI_AB = True\nINF = 1000\n\ndef cari(node, is_max, alpha, beta):\n    if not isinstance(node, list):\n        viz_leaf(node)\n        return node\n    viz_enter(is_max)\n    viz_ab(alpha, beta)\n    v = -INF if is_max else INF\n    for k, anak in enumerate(node):\n        h = cari(anak, not is_max, alpha, beta)\n        if is_max:\n            v = max(v, h)\n            alpha = max(alpha, v)\n        else:\n            v = min(v, h)\n            beta = min(beta, v)\n        viz_ab(alpha, beta)\n        if PAKAI_AB and alpha >= beta:        # setara v >= β (MAX) / v <= α (MIN)\n            viz_cut(len(node) - k - 1)\n            break\n    viz_leave(v)\n    return v\n\nprint(\"nilai root =\", cari(pohon, True, -INF, INF))\n"}, "c": {"Alpha-Beta (b=3, d=2)": "#include <stdio.h>\n#include <viz>\n\nint leaves[9] = {3, 12, 8, 2, 4, 6, 14, 5, 2};\nint B = 3, D = 2;               // cabang per node, kedalaman\nint INF = 1000000;\n\nint ab(int depth, int idx, int isMax, int a, int b) {\n  if (depth == D) { viz_leaf(leaves[idx]); return leaves[idx]; }\n  viz_enter(isMax); viz_ab(a, b);\n  int best = isMax ? -INF : INF;\n  for (int k = 0; k < B; k++) {\n    int v = ab(depth + 1, idx * B + k, !isMax, a, b);\n    if (isMax) { if (v > best) best = v; if (best > a) a = best; }\n    else       { if (v < best) best = v; if (best < b) b = best; }\n    viz_ab(a, b);\n    if (a >= b) { viz_cut(B - k - 1); break; }\n  }\n  viz_leave(best);\n  return best;\n}\n\nint main() {\n  int r = ab(0, 0, 1, -INF, INF);\n  printf(\"nilai root = %d\\n\", r);\n  return 0;\n}\n", "Minimax (b=2, d=3)": "#include <stdio.h>\n#include <viz>\n\nint leaves[8] = {3, 5, 6, 9, 1, 2, 0, -1};\nint B = 2, D = 3;\n\nint minimax(int depth, int idx, int isMax) {\n  if (depth == D) { viz_leaf(leaves[idx]); return leaves[idx]; }\n  viz_enter(isMax);\n  int best = isMax ? -1000000 : 1000000;\n  for (int k = 0; k < B; k++) {\n    int v = minimax(depth + 1, idx * B + k, !isMax);\n    if (isMax) { if (v > best) best = v; }\n    else       { if (v < best) best = v; }\n  }\n  viz_leave(best);\n  return best;\n}\n\nint main() {\n  printf(\"nilai root = %d\\n\", minimax(0, 0, 1));\n  return 0;\n}\n", "Alpha-Beta Soal 2 PPT (notasi v)": "#include <stdio.h>\n#include <viz>\n\n// Soal 2 PPT: root MAX, 4 anak MIN, tiap anak 4 daun\nint daun[16] = {2, 7, 9, 13,  14, 5, 4, 6,  7, 1, 3, 6,  3, 12, 8, 2};\nint INF = 1000;\n\nint ab(int level, int idx, int isMax, int alpha, int beta) {\n  if (level == 2) { viz_leaf(daun[idx]); return daun[idx]; }\n  int cabang = (level == 0) ? 4 : 4;\n  viz_enter(isMax);\n  viz_ab(alpha, beta);\n  int v = isMax ? -INF : INF;\n  for (int k = 0; k < cabang; k++) {\n    int h = ab(level + 1, idx * 4 + k, !isMax, alpha, beta);\n    if (isMax) {\n      if (h > v) v = h;\n      if (v > alpha) alpha = v;\n      viz_ab(alpha, beta);\n      if (v >= beta) { viz_cut(cabang - k - 1); break; }   // MAX: prune jika v >= beta\n    } else {\n      if (h < v) v = h;\n      if (v < beta) beta = v;\n      viz_ab(alpha, beta);\n      if (v <= alpha) { viz_cut(cabang - k - 1); break; }  // MIN: prune jika v <= alpha\n    }\n  }\n  viz_leave(v);\n  return v;\n}\n\nint main() {\n  int r = ab(0, 0, 1, -INF, INF);\n  printf(\"nilai root = %d\\n\", r);\n  return 0;\n}\n"}}, "logika": {"py": {"Forward Chaining": "# Forward chaining untuk Horn clause (AIMA: P => Q)\nfrom viz import *\n\nrules = [([\"P\"], \"Q\"), ([\"L\", \"M\"], \"P\"), ([\"B\", \"L\"], \"M\"),\n         ([\"A\", \"P\"], \"L\"), ([\"A\", \"B\"], \"L\")]\nfacts, goal = [\"A\", \"B\"], \"Q\"\n\nS = {}\ndef sym(n):\n    if n not in S: S[n] = viz_sym(n)\n    return S[n]\n\nR = []\nfor prem, concl in rules:\n    r = viz_rule(sym(concl))\n    for p in prem: viz_premise(r, sym(p))\n    R.append((r, prem, concl))\ncount = [len(p) for _, p, _ in R]\n\nagenda = list(facts)\nfor f in facts: viz_agenda(sym(f))\ninferred = set()\nwhile agenda:\n    p = agenda.pop(0)\n    if p in inferred: continue\n    inferred.add(p); viz_infer(sym(p))\n    if p == goal:\n        viz_goal(sym(p)); break\n    for i, (r, prem, concl) in enumerate(R):\n        if p in prem:\n            count[i] -= 1; viz_count(r, count[i])\n            if count[i] == 0:\n                agenda.append(concl); viz_agenda(sym(concl))\n", "Tabel kebenaran (entailment)": "# KB: ~P11, B11 <=> (P12 | P21), ~B11     Query: ~P12\nfrom itertools import product\nfrom viz import *\n\nsyms = [\"P11\", \"P12\", \"P21\", \"B11\"]\ncol = {s: viz_col(s) for s in syms}\n\nfor vals in product([True, False], repeat=len(syms)):\n    m = dict(zip(syms, vals))\n    for s in syms: viz_cell(col[s], m[s])\n    kb = (not m[\"P11\"]) and (m[\"B11\"] == (m[\"P12\"] or m[\"P21\"])) and (not m[\"B11\"])\n    alpha = not m[\"P12\"]\n    viz_row(kb, alpha)\n", "Unifikasi": "# Variabel = huruf kecil, konstanta = Kapital, fungsi/predikat = tuple (nama, arg...)\nfrom viz import *\n\ndef is_var(t): return isinstance(t, str) and t[0].islower()\ndef show(t):\n    if isinstance(t, tuple): return t[0] + \"(\" + \", \".join(show(a) for a in t[1:]) + \")\"\n    return t\n\ndef occurs(v, t, th):\n    if is_var(t):\n        return v == t or (t in th and occurs(v, th[t], th))\n    return isinstance(t, tuple) and any(occurs(v, a, th) for a in t[1:])\n\ndef unify(x, y, th):\n    if th is None: return None\n    viz_step(f\"UNIFY({show(x)}, {show(y)})\")\n    if x == y: return th\n    if is_var(x): return uvar(x, y, th)\n    if is_var(y): return uvar(y, x, th)\n    if isinstance(x, tuple) and isinstance(y, tuple) and x[0] == y[0] and len(x) == len(y):\n        for a, b in zip(x[1:], y[1:]):\n            th = unify(a, b, th)\n            if th is None: return None\n        return th\n    viz_step(f\"Gagal: {show(x)} tidak cocok dengan {show(y)}\")\n    return None\n\ndef uvar(v, t, th):\n    if v in th: return unify(th[v], t, th)\n    if is_var(t) and t in th: return unify(v, th[t], th)\n    if occurs(v, t, th):\n        viz_step(f\"Occurs check: {v} muncul di dalam {show(t)}\"); return None\n    th = {**th, v: t}; viz_theta(v, show(t))\n    return th\n\na = (\"Knows\", \"John\", \"x\")\nb = (\"Knows\", \"y\", (\"Mother\", \"y\"))\nprint(\"MGU =\", unify(a, b, {}))\n"}, "c": {"Forward Chaining": "#include <stdio.h>\n#include <viz>\n\nint main() {\n  // simbol A B L M P Q  -> indeks 0..5\n  int A = viz_sym(\"A\"), B = viz_sym(\"B\"), L = viz_sym(\"L\");\n  int M = viz_sym(\"M\"), P = viz_sym(\"P\"), Q = viz_sym(\"Q\");\n  int nr = 5;\n  int concl[5] = {Q, P, M, L, L};\n  int p1[5] = {P, L, B, A, A};\n  int p2[5] = {-1, M, L, P, B};      // -1 = tidak ada premis kedua\n  int cnt[5], r[5];\n  for (int i = 0; i < nr; i++) {\n    r[i] = viz_rule(concl[i]);\n    viz_premise(r[i], p1[i]); cnt[i] = 1;\n    if (p2[i] >= 0) { viz_premise(r[i], p2[i]); cnt[i] = 2; }\n  }\n  int agenda[50], head = 0, tail = 0, inferred[6];\n  for (int i = 0; i < 6; i++) inferred[i] = 0;\n  agenda[tail++] = A; viz_agenda(A);\n  agenda[tail++] = B; viz_agenda(B);\n  while (head < tail) {\n    int p = agenda[head++];\n    if (inferred[p]) continue;\n    inferred[p] = 1; viz_infer(p);\n    if (p == Q) { viz_goal(p); break; }\n    for (int i = 0; i < nr; i++) {\n      if (p1[i] == p || p2[i] == p) {\n        cnt[i]--; viz_count(r[i], cnt[i]);\n        if (cnt[i] == 0) { agenda[tail++] = concl[i]; viz_agenda(concl[i]); }\n      }\n    }\n  }\n  return 0;\n}\n", "Tabel kebenaran (entailment)": "// KB: ~P11, B11 <=> (P12 | P21), ~B11     Query: ~P12\n#include <stdio.h>\n#include <viz>\n\nint main() {\n  int P11 = viz_col(\"P11\"), P12 = viz_col(\"P12\"), P21 = viz_col(\"P21\"), B11 = viz_col(\"B11\");\n  for (int r = 0; r < 16; r++) {\n    int p11 = 1 - ((r >> 3) & 1), p12 = 1 - ((r >> 2) & 1);\n    int p21 = 1 - ((r >> 1) & 1), b11 = 1 - (r & 1);\n    viz_cell(P11, p11); viz_cell(P12, p12); viz_cell(P21, p21); viz_cell(B11, b11);\n    int kb = (!p11) && (b11 == (p12 || p21)) && (!b11);\n    viz_row(kb, !p12);\n  }\n  return 0;\n}\n"}}, "fuzzy": {"py": {"Mamdani (suhu → kipas)": "# Mamdani: fuzzifikasi → rule (potong) → agregasi MAX → centroid\nfrom viz import *\n\ndef tri(x, a, b, c):\n    if x <= a or x >= c: return 0.0\n    return (x - a) / (b - a) if x <= b else (c - x) / (c - b)\ndef kiri(x, b, c):                       # bahu kiri: 1 sampai b, turun ke c\n    return 1.0 if x <= b else (0.0 if x >= c else (c - x) / (c - b))\ndef kanan(x, a, b):                      # bahu kanan: naik a..b, lalu 1\n    return 0.0 if x <= a else (1.0 if x >= b else (x - a) / (b - a))\n\nsuhu = 30\ndingin = lambda x: kiri(x, 15, 22)\nhangat = lambda x: tri(x, 18, 25, 32)\npanas  = lambda x: kanan(x, 28, 34)\nlambat = lambda z: kiri(z, 20, 45)\nsedang = lambda z: tri(z, 30, 50, 70)\ncepat  = lambda z: kanan(z, 55, 80)\n\n# 1. Fuzzifikasi\np = viz_plot(\"Input: suhu (°C)\", 0, 40)\nfor nama, f in [(\"dingin\", dingin), (\"hangat\", hangat), (\"panas\", panas)]:\n    c = viz_curve(p, nama)\n    for i in range(0, 161): viz_point(c, i * 0.25, f(i * 0.25))\nviz_vline(p, suhu, f\"suhu = {suhu}\")\nmu = {\"dingin\": dingin(suhu), \"hangat\": hangat(suhu), \"panas\": panas(suhu)}\nviz_step(\"1. Fuzzifikasi: \" + \", \".join(f\"μ{k}={v:.3f}\" for k, v in mu.items()))\n\n# 2. Rule: dingin→lambat, hangat→sedang, panas→cepat (potong output setinggi α)\nrules = [(mu[\"dingin\"], lambat, \"lambat\"), (mu[\"hangat\"], sedang, \"sedang\"), (mu[\"panas\"], cepat, \"cepat\")]\no = viz_plot(\"Output: kecepatan kipas (%)\", 0, 100)\nzs = [i * 0.5 for i in range(201)]\nfor a, f, nama in rules:\n    c = viz_curve(o, nama + f\" (α={a:.2f})\"); viz_shade(c)\n    for z in zs: viz_point(c, z, min(a, f(z)))\n    viz_hline(o, a, f\"α={a:.2f}\")\nviz_step(\"2. Evaluasi rule: potong himpunan output setinggi α masing-masing\")\n\n# 3. Agregasi MAX + defuzzifikasi centroid\nagg = [max(min(a, f(z)) for a, f, _ in rules) for z in zs]\nc = viz_curve(o, \"agregasi (MAX)\")\nfor z, m in zip(zs, agg): viz_point(c, z, m)\nzstar = sum(z * m for z, m in zip(zs, agg)) / sum(agg)\nviz_vline(o, zstar, f\"z* = {zstar:.2f}\")\nviz_step(\"3. Agregasi MAX, lalu centroid z* = Σ z·μ(z) / Σ μ(z)\")\nviz_result(\"kipas\", zstar)\nprint(\"kipas =\", round(zstar, 3))\n", "Mamdani mesin cuci (Soal 4 PPT)": "# Soal 4 PPT: pakaian = 50, kekotoran = 58 → berapa rpm? (500 = lambat, 1200 = cepat)\n# Fuzzifikasi → evaluasi rule (α = min) → agregasi (MAX) → defuzzifikasi centroid\n# Catatan: lambat bernilai 1 untuk z ≤ 500, jadi integral centroid dimulai dari 0 (seperti PPT:\n# M1 = ∫ 0,2·z dz dari 0 sampai 640). PPT menulis 781,243 karena koefisien dibulatkan; eksak ≈ 782,6.\nfrom viz import *\n\ndef naik(x, a, b):  return 0.0 if x <= a else (1.0 if x >= b else (x - a) / (b - a))\ndef turun(x, a, b): return 1.0 if x <= a else (0.0 if x >= b else (b - x) / (b - a))\ndef tri(x, a, b, c):\n    if x <= a or x >= c: return 0.0\n    return (x - a) / (b - a) if x <= b else (c - x) / (c - b)\n\npakaian, kotor = 50, 58\nmf_p = {\"sedikit\": lambda x: turun(x, 40, 80), \"banyak\": lambda x: naik(x, 40, 80)}\nmf_k = {\"rendah\": lambda x: turun(x, 40, 50), \"sedang\": lambda x: tri(x, 40, 50, 60),\n        \"tinggi\": lambda x: naik(x, 50, 60)}\nmf_z = {\"lambat\": lambda z: turun(z, 500, 1200), \"cepat\": lambda z: naik(z, 500, 1200)}\n\n# 1. Fuzzifikasi\np1 = viz_plot(\"Banyak pakaian\", 0, 100)\nfor nama, f in mf_p.items():\n    c = viz_curve(p1, nama)\n    for x in range(101): viz_point(c, x, f(x))\nviz_vline(p1, pakaian, \"50\")\np2 = viz_plot(\"Tingkat kekotoran\", 0, 100)\nfor nama, f in mf_k.items():\n    c = viz_curve(p2, nama)\n    for x in range(101): viz_point(c, x, f(x))\nviz_vline(p2, kotor, \"58\")\nmu_p = {k: f(pakaian) for k, f in mf_p.items()}\nmu_k = {k: f(kotor) for k, f in mf_k.items()}\nviz_step(\"1. Fuzzifikasi: sedikit=%.2f banyak=%.2f | rendah=%.2f sedang=%.2f tinggi=%.2f\"\n         % (mu_p[\"sedikit\"], mu_p[\"banyak\"], mu_k[\"rendah\"], mu_k[\"sedang\"], mu_k[\"tinggi\"]))\n\n# 2. Evaluasi rule R1..R6\nrules = [(\"sedikit\", \"rendah\", \"lambat\"), (\"sedikit\", \"sedang\", \"lambat\"),\n         (\"sedikit\", \"tinggi\", \"cepat\"), (\"banyak\", \"rendah\", \"lambat\"),\n         (\"banyak\", \"sedang\", \"cepat\"), (\"banyak\", \"tinggi\", \"cepat\")]\nout = viz_plot(\"Output: putaran (rpm)\", 0, 1200)\nzs = list(range(0, 1201, 10))\nalpha = []\nfor i, (a, b, o) in enumerate(rules, 1):\n    al = min(mu_p[a], mu_k[b])                # AND = min\n    alpha.append(al)\n    c = viz_curve(out, \"R%d %s (α=%.2f)\" % (i, o, al)); viz_shade(c)\n    for z in zs: viz_point(c, z, min(al, mf_z[o](z)))\n    viz_step(\"R%d: %s ∩ %s → α = min(%.2f; %.2f) = %.2f → putaran %s\" % (i, a, b, mu_p[a], mu_k[b], al, o))\n\n# 3. Agregasi: ambil α terbesar untuk tiap himpunan output\na_lambat = max(al for al, r in zip(alpha, rules) if r[2] == \"lambat\")\na_cepat = max(al for al, r in zip(alpha, rules) if r[2] == \"cepat\")\nagg = [max(min(a_lambat, mf_z[\"lambat\"](z)), min(a_cepat, mf_z[\"cepat\"](z))) for z in zs]\nt1 = a_lambat * 700 + 500                     # titik potong t1 dan t2\nt2 = a_cepat * 700 + 500\nc = viz_curve(out, \"agregasi (MAX)\")\nfor z, m in zip(zs, agg): viz_point(c, z, m)\nviz_vline(out, t1, \"t1=%d\" % t1); viz_vline(out, t2, \"t2=%d\" % t2)\nviz_step(\"3. Agregasi: lambat α=%.2f, cepat α=%.2f → t1=%.0f, t2=%.0f\" % (a_lambat, a_cepat, t1, t2))\n\n# 4. Defuzzifikasi centroid: z* = ΣMomen / ΣLuas, dihitung numerik tiap 1 rpm\ndef mu(z):\n    if z <= t1: return a_lambat\n    return (z - 500) / 700 if z <= t2 else a_cepat\nmomen = sum((z + .5) * mu(z + .5) for z in range(1200))   # integral numerik (titik tengah)\nluas = sum(mu(z + .5) for z in range(1200))\nzstar = momen / luas\nviz_vline(out, zstar, \"z*=%.1f\" % zstar)\nviz_step(\"4. Centroid: z* = ΣMomen / ΣLuas = %.1f / %.1f = %.2f rpm\" % (momen, luas, zstar))\nviz_result(\"putaran (rpm)\", zstar)\nprint(\"z* =\", round(zstar, 2), \"rpm\")\n", "Sugeno mesin cuci (Soal 5 PPT)": "# Soal 5 PPT: pakaian = 50, kekotoran = 58. Output tiap rule = fungsi linear (Sugeno orde-1).\nfrom viz import *\n\ndef naik(x, a, b):  return 0.0 if x <= a else (1.0 if x >= b else (x - a) / (b - a))\ndef turun(x, a, b): return 1.0 if x <= a else (0.0 if x >= b else (b - x) / (b - a))\ndef tri(x, a, b, c):\n    if x <= a or x >= c: return 0.0\n    return (x - a) / (b - a) if x <= b else (c - x) / (c - b)\n\np, k = 50, 58                                  # pakaian, kekotoran\nmu_p = {\"sedikit\": turun(p, 40, 80), \"banyak\": naik(p, 40, 80)}\nmu_k = {\"rendah\": turun(k, 40, 50), \"sedang\": tri(k, 40, 50, 60), \"tinggi\": naik(k, 50, 60)}\nviz_note(\"Fuzzifikasi: sedikit=%.2f banyak=%.2f | rendah=%.2f sedang=%.2f tinggi=%.2f\"\n         % (mu_p[\"sedikit\"], mu_p[\"banyak\"], mu_k[\"rendah\"], mu_k[\"sedang\"], mu_k[\"tinggi\"]))\n\n# (nama, premis pakaian, premis kotor, rumus z)\nrules = [(\"R1\", \"sedikit\", \"rendah\", lambda: 500),\n         (\"R2\", \"sedikit\", \"sedang\", lambda: 10 * k + 100),\n         (\"R3\", \"sedikit\", \"tinggi\", lambda: 10 * k + 200),\n         (\"R4\", \"banyak\", \"rendah\", lambda: 5 * p + 2 * k),\n         (\"R5\", \"banyak\", \"sedang\", lambda: 5 * p + 4 * k + 100),\n         (\"R6\", \"banyak\", \"tinggi\", lambda: 5 * p + 5 * k + 300)]\n\nout = viz_plot(\"Output tiap rule (rpm)\", 300, 900)\natas, bawah = 0.0, 0.0\nfor nama, a, b, f in rules:\n    al = min(mu_p[a], mu_k[b])                 # α = min\n    z = f()                                    # z dari fungsi linear rule\n    atas += al * z\n    bawah += al\n    if al > 0:\n        viz_vline(out, z, \"%s z=%d\" % (nama, z))\n    viz_step(\"%s: α = min(%.2f; %.2f) = %.2f, z = %.0f\" % (nama, mu_p[a], mu_k[b], al, z))\n\nzstar = atas / bawah                           # rata-rata terbobot\nviz_vline(out, zstar, \"z*=%.1f\" % zstar)\nviz_step(\"Weighted average: z* = Σα·z / Σα = %.2f / %.2f = %.2f rpm\" % (atas, bawah, zstar))\nviz_result(\"putaran (rpm)\", zstar)\nprint(\"z* =\", round(zstar, 2), \"rpm\")\n"}, "c": {"Tsukamoto (produksi barang)": "#include <stdio.h>\n#include <viz>\n\ndouble up(double x, double a, double b) {\n  if (x <= a) return 0; if (x >= b) return 1; return (x - a) / (b - a);\n}\n\nint main() {\n  double perm = 4000, pers = 300;\n\n  // Fuzzifikasi: permintaan (turun/naik) dan persediaan (sedikit/banyak)\n  int p1 = viz_plot(\"Permintaan\", 1000, 5000);\n  int a1 = viz_curve(p1, \"turun\"), a2 = viz_curve(p1, \"naik\");\n  int p2 = viz_plot(\"Persediaan\", 100, 600);\n  int b1 = viz_curve(p2, \"sedikit\"), b2 = viz_curve(p2, \"banyak\");\n  for (int i = 0; i <= 40; i++) {\n    double x = 1000 + i * 100, y = 100 + i * 12.5;\n    viz_point(a1, x, 1 - up(x, 1000, 5000)); viz_point(a2, x, up(x, 1000, 5000));\n    viz_point(b1, y, 1 - up(y, 100, 600));   viz_point(b2, y, up(y, 100, 600));\n  }\n  viz_vline(p1, perm, \"4000\"); viz_vline(p2, pers, \"300\");\n  double turun = 1 - up(perm, 1000, 5000), naik = up(perm, 1000, 5000);\n  double sedikit = 1 - up(pers, 100, 600), banyak = up(pers, 100, 600);\n  viz_notev(\"mu turun\", turun); viz_notev(\"mu naik\", naik); viz_notev(\"mu sedikit\", sedikit);\n  viz_stepv(\"1. Fuzzifikasi selesai, mu banyak\", banyak);\n\n  // Rule (AND = min). Output: berkurang (turun linear), bertambah (naik linear), z = invers\n  int o = viz_plot(\"Output: produksi\", 2000, 7000);\n  int cb = viz_curve(o, \"berkurang\"), cn = viz_curve(o, \"bertambah\");\n  for (int i = 0; i <= 50; i++) {\n    double z = 2000 + i * 100;\n    viz_point(cb, z, 1 - up(z, 2000, 7000)); viz_point(cn, z, up(z, 2000, 7000));\n  }\n  double alpha[4], z[4];\n  alpha[0] = turun < banyak ? turun : banyak;   z[0] = 7000 - alpha[0] * 5000;   // turun & banyak -> berkurang\n  alpha[1] = turun < sedikit ? turun : sedikit; z[1] = 7000 - alpha[1] * 5000;   // turun & sedikit -> berkurang\n  alpha[2] = naik < banyak ? naik : banyak;     z[2] = 2000 + alpha[2] * 5000;   // naik & banyak -> bertambah\n  alpha[3] = naik < sedikit ? naik : sedikit;   z[3] = 2000 + alpha[3] * 5000;   // naik & sedikit -> bertambah\n  double num = 0, den = 0;\n  for (int i = 0; i < 4; i++) {\n    viz_hline(o, alpha[i], \"a\");\n    viz_vline(o, z[i], \"z\");\n    num += alpha[i] * z[i]; den += alpha[i];\n    viz_notev(\"alpha rule\", alpha[i]); viz_notev(\"z rule\", z[i]);\n  }\n  viz_step(\"2. Tiap rule: alpha = min(...), z = invers fungsi keanggotaan output\");\n  double hasil = num / den;\n  viz_stepv(\"3. Rata-rata terbobot z* = sum(alpha*z)/sum(alpha)\", hasil);\n  viz_result(\"produksi\", hasil);\n  printf(\"produksi = %.2f\\n\", hasil);\n  return 0;\n}\n", "Sugeno mesin cuci (Soal 5 PPT)": "#include <stdio.h>\n#include <viz>\n\ndouble mn(double a, double b) { return a < b ? a : b; }\ndouble naik(double x, double a, double b)  { if (x <= a) return 0; if (x >= b) return 1; return (x - a) / (b - a); }\ndouble turun(double x, double a, double b) { if (x <= a) return 1; if (x >= b) return 0; return (b - x) / (b - a); }\ndouble tri(double x, double a, double b, double c) {\n  if (x <= a || x >= c) return 0;\n  return x <= b ? (x - a) / (b - a) : (c - x) / (c - b);\n}\n\nint main() {\n  double p = 50, k = 58;                       // pakaian, kekotoran\n  double sedikit = turun(p, 40, 80), banyak = naik(p, 40, 80);\n  double rendah = turun(k, 40, 50), sedang = tri(k, 40, 50, 60), tinggi = naik(k, 50, 60);\n  viz_notev(\"mu sedikit\", sedikit); viz_notev(\"mu banyak\", banyak);\n  viz_notev(\"mu rendah\", rendah); viz_notev(\"mu sedang\", sedang);\n  viz_stepv(\"Fuzzifikasi selesai, mu tinggi\", tinggi);\n\n  double al[6], z[6];\n  al[0] = mn(sedikit, rendah); z[0] = 500;                       // R1\n  al[1] = mn(sedikit, sedang); z[1] = 10 * k + 100;              // R2\n  al[2] = mn(sedikit, tinggi); z[2] = 10 * k + 200;              // R3\n  al[3] = mn(banyak, rendah);  z[3] = 5 * p + 2 * k;             // R4\n  al[4] = mn(banyak, sedang);  z[4] = 5 * p + 4 * k + 100;       // R5\n  al[5] = mn(banyak, tinggi);  z[5] = 5 * p + 5 * k + 300;       // R6\n\n  int out = viz_plot(\"Output tiap rule (rpm)\", 300, 900);\n  double atas = 0, bawah = 0;\n  for (int i = 0; i < 6; i++) {\n    atas += al[i] * z[i];\n    bawah += al[i];\n    if (al[i] > 0) viz_vline(out, z[i], \"z\");\n    viz_notev(\"alpha\", al[i]);\n    viz_stepv(\"z rule ini\", z[i]);\n  }\n  double zstar = atas / bawah;                                   // rata-rata terbobot\n  viz_vline(out, zstar, \"z*\");\n  viz_stepv(\"Weighted average z*\", zstar);\n  viz_result(\"putaran (rpm)\", zstar);\n  printf(\"z* = %.2f rpm\\n\", zstar);\n  return 0;\n}\n"}}};
+/* ======================= MODE KODE (Python / C) ======================= */
+const PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',CAPEV=20000;
+let curLn=null,EL=null,evs=[],cx={},outBuf='',pyP=null,cP=null,runTok=0;
+const outEl=$('#out'),outWrap=$('#outWrap'),stEl=$('#st');
+const emit=(...a)=>{if(evs.length>=CAPEV)throw Error(`Lebih dari ${CAPEV} event: kemungkinan loop/rekursi tak berujung, atau pohon terlalu besar untuk digambar.`);a.ln=curLn;evs.push(a)};
+const nid=k=>cx[k]++;
+const SPEC={
+  viz_note:['s','v',s=>emit('note',String(s))],viz_notev:['sd','v',(s,v)=>emit('note',s+' = '+f2(+v))],viz_stepv:['sd','v',(s,v)=>emit('step',s+' = '+f2(+v))],viz_step:['s','v',s=>emit('step',String(s))],
+  viz_var:['s','i',s=>{emit('var',String(s));return nid('nv')}],viz_value:['s','i',s=>{emit('value',String(s));return nid('nval')}],
+  viz_hide:['ii','v',(v,x)=>emit('hide',+v,+x)],viz_edge:['ii','v',(a,b)=>emit('edge',+a,+b)],viz_pos:['idd','v',(a,x,y)=>emit('pos',+a,+x,+y)],
+  viz_assign:['ii','v',(v,x)=>emit('assign',+v,+x)],viz_unassign:['i','v',v=>emit('unassign',+v)],
+  viz_prune:['ii','v',(v,x)=>emit('prune',+v,+x)],viz_restore:['ii','v',(v,x)=>emit('restore',+v,+x)],
+  viz_check:['ii','v',(a,b)=>emit('check',+a,+b)],viz_fail:['i','v',v=>emit('fail',+v)],viz_solved:['','v',()=>emit('solved')],
+  viz_enter:['i','v',m=>emit('enter',!!m)],viz_leaf:['d','v',v=>emit('leaf',+v)],viz_ab:['dd','v',(a,b)=>emit('ab',+a,+b)],
+  viz_leave:['d','v',v=>emit('leave',+v)],viz_cut:['i','v',n=>emit('cut',+n)],
+  viz_sym:['s','i',s=>{emit('sym',String(s));return nid('ns')}],viz_rule:['i','i',c=>{emit('rule',+c);return nid('nr')}],
+  viz_premise:['ii','v',(r,s)=>emit('premise',+r,+s)],viz_agenda:['i','v',s=>emit('agenda',+s)],viz_infer:['i','v',s=>emit('infer',+s)],
+  viz_count:['ii','v',(r,n)=>emit('count',+r,+n)],viz_goal:['i','v',s=>emit('goal',+s)],
+  viz_col:['s','i',s=>{emit('col',String(s));return nid('ncol')}],viz_cell:['ii','v',(c,v)=>emit('cell',+c,v===true||v===1?1:v===false||v===0?0:v)],
+  viz_row:['ii','v',(k,a)=>emit('row',!!k,!!a)],viz_theta:['ss','v',(v,t)=>emit('theta',String(v),String(t))],
+  viz_plot:['sdd','i',(t,a,b)=>{emit('plot',String(t),+a,+b);return nid('np')}],viz_curve:['is','i',(p,n)=>{emit('curve',+p,String(n));return nid('nc')}],
+  viz_point:['idd','v',(c,x,y)=>emit('point',+c,+x,+y)],viz_vline:['ids','v',(p,x,l)=>emit('vline',+p,+x,String(l))],
+  viz_hline:['ids','v',(p,y,l)=>emit('hline',+p,+y,String(l))],viz_shade:['i','v',c=>emit('shade',+c)],viz_result:['sd','v',(n,v)=>emit('result',String(n),+v)]};
+const setSt=s=>{stEl.textContent=s};
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Gagal memuat '+src));document.head.appendChild(s)})}
+function ensurePy(){if(!pyP){pyP=(async()=>{setSt('Memuat Python (Pyodide, ±10 MB, hanya sekali) …');await loadScript(PYV+'pyodide.js');return await loadPyodide({indexURL:PYV})})();pyP.catch(()=>{pyP=null})}return pyP}
+function ensureC(){if(!cP){cP=(async()=>{if(!window.JSCPP){setSt('Memuat interpreter C …');await loadScript('jscpp.js')}})();cP.catch(()=>{cP=null})}return cP}
+async function runPy(src){const py=await ensurePy();setSt('Menjalankan …');
+  window._vzcall=(n,a,ln)=>{curLn=ln;const s=SPEC[n];if(!s)throw Error('Fungsi tidak dikenal: '+n);return s[2](...a)};
+  py.setStdout({batched:s=>{outBuf+=s+'\n'}});py.setStderr({batched:s=>{outBuf+=s+'\n'}});
+  const pre=`import sys, types\nfrom pyodide.ffi import to_js\nfrom js import _vzcall as _c\n_m = types.ModuleType("viz")\ndef _mk(n):\n    def f(*a):\n        return _c(n, to_js(list(a)), sys._getframe(1).f_lineno)\n    f.__name__ = n\n    return f\nfor _n in ${JSON.stringify(Object.keys(SPEC))}:\n    setattr(_m, _n, _mk(_n))\nsys.modules["viz"] = _m\nfrom viz import *\n`;
+  const ns=py.globals.get('dict')();
+  try{py.runPython(pre,{globals:ns});py.runPython(src,{globals:ns})}
+  catch(e){const m=String(e.message||e).trim().split('\n'),i=m.findIndex(l=>/File "<exec>"/.test(l));throw Error(m.slice(Math.max(0,i),Math.max(0,i)+1).concat(m.slice(-2)).filter((l,k,a)=>a.indexOf(l)===k).join('\n'))}
+  finally{ns.destroy()}}
+async function runC(src){await ensureC();setSt('Menjalankan …');
+  const T={s:null,i:null,d:null,v:null};
+  const inc={load(rt){T.s=rt.normalPointerType(rt.charTypeLiteral);T.i=rt.intTypeLiteral;T.d=rt.doubleTypeLiteral;T.v=rt.voidTypeLiteral;
+    for(const[name,[sig,ret,fn]]of Object.entries(SPEC)){rt.regFunc((rt,_t,...a)=>{const cn=rt.interp&&rt.interp.currentNode;curLn=cn&&cn.sLine||null;const args=a.map((x,k)=>sig[k]==='s'?rt.getStringFromCharArray(x):x.v);const r=fn(...args);if(ret!=='v')return rt.val(T[ret],r)},'global',name,[...sig].map(c=>T[c]),T[ret])}}};
+  try{await new Promise(r=>setTimeout(r,30));JSCPP.run(src,'',{includes:{viz:inc,'viz.h':inc},stdio:{write:s=>{outBuf+=s}},maxTimeout:8000})}
+  catch(e){throw Error(String(e&&e.message||e))}}
+let chain=Promise.resolve();
+function runCode(){const my=++runTok;chain=chain.then(()=>doRun(my));return chain}
+async function doRun(my){if(my!==runTok)return;stop();errEl.textContent='';setSt('');evs=[];outBuf='';cx={nv:0,nval:0,ns:0,nr:0,ncol:0,np:0,nc:0};let err=null;
+  try{await(mode==='py'?runPy:runC)(code.value)}catch(e){err=e}
+  if(my!==runTok)return;setSt('');outEl.textContent=outBuf;outWrap.style.display=outBuf?'':'none';
+  try{const r=buildCode(evs);load(r.S,r.render)}catch(e){if(!err)err=e;load([{msg:'Belum ada visualisasi. Periksa pesan di bawah tombol Jalankan.'}],()=>{viz.innerHTML=''})}
+  if(err)errEl.textContent='⚠ '+err.message}
+const buildCode=ev=>{EL=null;ev.forEach=function(cb){for(let i=0;i<this.length;i++){EL=this[i].ln;cb(this[i],i,this)}EL=null};return({csp:cbCSP,minimax:cbMM,logika:cbLogic,fuzzy:cbFZ})[tab](ev)};
+const bi=(n,list,what)=>{if(!(n>=0&&n<list.length))throw Error(`Indeks ${what} tidak valid: ${n} (hanya ada ${list.length}).`);return list[n]};
+
+/* ---------- CSP dari kode ---------- */
+function cbCSP(ev){const names=[],vals=[],pos={},edges=[],hides=[];
+  ev.forEach(e=>{const[t,a,b,c]=e;if(t==='var')names.push(a);else if(t==='value')vals.push(a);else if(t==='pos')pos[a]=[b,c];else if(t==='edge')edges.push([a,b]);else if(t==='hide')hides.push([a,b])});
+  if(!names.length)throw Error('Belum ada node. Panggil viz_var("nama") untuk setiap variabel.');
+  if(!vals.length)throw Error('Belum ada domain. Panggil viz_value("nilai") untuk setiap nilai (mis. warna).');
+  const nm=[];names.forEach(n=>{let s=n,k=2;while(nm.includes(s))s=n+k++;nm.push(s)});const vl=vals.map(String);
+  const P={vars:nm,dom:{},pos:{},cons:[]};nm.forEach(v=>P.dom[v]=[...vl]);Object.entries(pos).forEach(([i,p])=>{if(nm[i])P.pos[nm[i]]=p});
+  edges.forEach(([a,b])=>P.cons.push({x:bi(a,nm,'variabel'),y:bi(b,nm,'variabel'),op:'!='}));
+  const A={},D=Object.fromEntries(nm.map(v=>[v,[...vl]])),S=[];hides.forEach(([a,b])=>{const v=bi(a,nm,'variabel'),x=bi(b,vl,'nilai');D[v]=D[v].filter(q=>q!==x)});let nA=0,nB=0;
+  const snap=(msg,ex={})=>{if(S.length<6000)S.push({ln:EL,msg,A:{...A},D:Object.fromEntries(Object.entries(D).map(([k,v])=>[k,[...v]])),...ex})};
+  snap(`Graf dari kodemu: ${nm.length} variabel, ${P.cons.length} edge, domain {${vl}}. Tekan Putar atau › untuk mengikuti jalannya kode.`);
+  ev.forEach(e=>{const t=e[0];if(['var','value','pos','edge','hide'].includes(t))return;
+    if(t==='note'||t==='step')return snap(e[1]);
+    if(t==='solved')return snap(`✔ Solusi: ${nm.map(v=>v+'='+(A[v]??'?')).join(', ')}   (assign: ${nA}, backtrack: ${nB})`,{good:1});
+    if(t==='check'){const a=bi(e[1],nm,'variabel'),b=bi(e[2],nm,'variabel');return snap(`Cek arc ${a}→${b}`,{arc:[a,b],cur:a})}
+    const v=bi(e[1],nm,'variabel');
+    if(t==='assign'){const x=bi(e[2],vl,'nilai');A[v]=x;nA++;snap(`Assign ${v} = ${x}`,{cur:v})}
+    else if(t==='unassign'){nB++;const x=A[v];delete A[v];snap(`Backtrack: batalkan ${v}${x!=null?' = '+x:''}`,{cur:v})}
+    else if(t==='prune'){const x=bi(e[2],vl,'nilai');D[v]=D[v].filter(q=>q!==x);snap(`Hapus ${x} dari D(${v}) → D(${v}) = {${D[v]}}`,{cur:v})}
+    else if(t==='restore'){const x=bi(e[2],vl,'nilai');D[v]=vl.filter(q=>D[v].includes(q)||q===x);snap(`Pulihkan ${x} ke D(${v})`,{cur:v})}
+    else if(t==='fail')snap(`D(${v}) kosong / gagal → mundur`,{fail:v})});
+  if(!S.some(s=>s.good))snap(ev[ev.length-1]&&ev[ev.length-1][0]==='fail'?`✘ Domain kosong terdeteksi → konfigurasi ini tidak punya solusi. (assign: ${nA}, backtrack: ${nB})`:`Selesai tanpa memanggil viz_solved(). assign: ${nA}, backtrack: ${nB}.`);
+  return{S,render:s=>renderCSP(P,s)}}
+
+/* ---------- Minimax / Alpha-Beta dari kode (pohon pemanggilan) ---------- */
+function cbMM(ev){const N=[],stack=[],S=[];let L=0,leaves=0,cuts=0;
+  const topId=()=>stack.length?stack[stack.length-1]:-1;
+  const snap=(msg,ex={})=>{if(S.length<6000)S.push({ln:EL,msg,n:N.length,val:N.map(x=>x.val),al:N.map(x=>x.al),be:N.map(x=>x.be),cut:N.map(x=>x.cut),...ex})};
+  const mk=o=>{const n={id:N.length,par:topId(),ch:[],val:null,al:null,be:null,cut:0,...o};N.push(n);if(n.par>=0)N[n.par].ch.push(n.id);return n};
+  ev.forEach(e=>{const t=e[0],top=N[topId()];
+    if(t==='enter'){const n=mk({max:e[1],leaf:0,lab:String.fromCharCode(65+L%26)+(L>=26?Math.floor(L/26):'')});L++;stack.push(n.id);snap(`Masuk ${n.lab} (${n.max?'MAX':'MIN'})`,{cur:n.id})}
+    else if(t==='leaf'){const n=mk({leaf:1,val:e[1]});leaves++;snap(`Daun bernilai ${f2(e[1])}`,{cur:n.id})}
+    else if(t==='ab'&&top){top.al=e[1];top.be=e[2];snap(`${top.lab}: α=${f2(e[1])}, β=${f2(e[2])}`,{cur:top.id})}
+    else if(t==='leave'&&top){top.val=e[1];stack.pop();snap(`Keluar dari ${top.lab}, nilai = ${f2(e[1])}`,{cur:top.id})}
+    else if(t==='cut'&&top){top.cut=Math.max(1,e[1]);cuts+=e[1];snap(`Pangkas di ${top.lab}: α ≥ β → ${e[1]>0?e[1]+' cabang tersisa tidak dikunjungi':'sisa cabang dilewati'}`,{cur:top.id})}
+    else if(t==='note'||t==='step')snap(e[1],{cur:topId()})});
+  if(!N.length)throw Error('Belum ada node. Panggil viz_enter(is_max) / viz_leaf(nilai) di dalam fungsi minimax-mu.');
+  const path=[0];let p=N[0];while(p.ch.length&&p.val!=null){const c=p.ch.map(i=>N[i]).find(c=>c.val===p.val);if(!c)break;path.push(c.id);p=c}
+  snap(`✔ Selesai. Nilai root = ${f2(N[0].val)}. Daun dievaluasi: ${leaves}`+(cuts?`, cabang dipangkas: ${cuts}`:'')+'.',{good:1,path});
+  const kids=n=>n.ch.map(i=>N[i]),Lt=tlay(N[0],kids,n=>n.leaf?86:110,26),W=Math.max(640,Lt.W+70),H=Lt.D*112+150;
+  return{S,render:s=>{let e='',g='';const on=new Set(s.path||[]);
+    N.forEach(n=>{if(n.id>=s.n)return;const p=Lt.P.get(n),x=p.x+35,y=56+p.d*112;
+      n.ch.forEach(ci=>{if(ci>=s.n)return;const q=Lt.P.get(N[ci]);e+=`<line class="e${on.has(ci)?' hl':''}" x1="${x}" y1="${y}" x2="${q.x+35}" y2="${56+q.d*112}"/>`});
+      const c=s.cur===n.id?' cur':'',v=s.val[n.id];
+      if(n.leaf)g+=`<rect class="nd${c}" x="${x-24}" y="${y-18}" width="48" height="36" rx="6"/>`+txt(x,y,f2(v));
+      else{const mx=n.max,d=mx?`M${x},${y-28}L${x+30},${y+20}L${x-30},${y+20}Z`:`M${x},${y+28}L${x+30},${y-20}L${x-30},${y-20}Z`;
+        g+=`<path class="nd${c}" d="${d}"/>`+txt(x,mx?y+6:y-6,v==null?'':f2(v))+txt(x-42,mx?y+8:y-8,n.lab,'tx s');
+        if(s.al[n.id]!=null)g+=`<text class="tx s" style="text-anchor:start" x="${x+34}" y="${mx?y-22:y-8}">α=${f2(s.al[n.id])}</text><text class="tx s" style="text-anchor:start" x="${x+34}" y="${mx?y-6:y+8}">β=${f2(s.be[n.id])}</text>`;
+        if(s.cut[n.id])g+=`<text class="tx a" style="text-anchor:start;font-size:13px" x="${x+14}" y="${y+(mx?36:40)}">✂ ${s.cut[n.id]>1?s.cut[n.id]:''}</text>`}});
+    g+=txt(60,18,N[0].max?'▲ MAX  ▼ MIN':'▼ MIN  ▲ MAX','tx s');viz.innerHTML=svg(W,H,e+g,W<1100)}}}
+
+/* ---------- Logika dari kode ---------- */
+function cbLogic(ev){const has=t=>ev.some(e=>e[0]===t);return has('sym')?cbFC(ev):has('col')?cbTT(ev):cbTheta(ev)}
+function cbFC(ev){const syms=[],rules=[];
+  ev.forEach(e=>{if(e[0]==='sym')syms.push(e[1]);else if(e[0]==='rule')rules.push({prem:[],c:e[1]});else if(e[0]==='premise')bi(e[1],rules,'rule').prem.push(e[2])});
+  const R=rules.map(r=>({prem:r.prem.map(i=>bi(i,syms,'simbol')),c:bi(r.c,syms,'simbol')})),ge=ev.find(e=>e[0]==='goal'),q=ge?bi(ge[1],syms,'simbol'):null;
+  const G=fcLayout(syms,R,q,ev.filter(e=>e[0]==='agenda').map(e=>bi(e[1],syms,'simbol')));
+  const inf=new Set(),ag=[],cnt=R.map(r=>r.prem.length),S=[];
+  const snap=(msg,ex={})=>{if(S.length<6000)S.push({ln:EL,msg,inf:[...inf],ag:[...ag],cnt:[...cnt],...ex})};
+  snap('Graf rule dibangun dari kodemu. Lingkaran kecil = rule (angka = premis yang belum terpenuhi).');
+  ev.forEach(e=>{const t=e[0];
+    if(t==='agenda'){const x=bi(e[1],syms,'simbol');ag.push(x);snap(`Masukkan ${x} ke agenda`,{cur:x})}
+    else if(t==='infer'){const x=bi(e[1],syms,'simbol'),k=ag.indexOf(x);if(k>=0)ag.splice(k,1);inf.add(x);snap(`Proses ${x}: tandai inferred`,{cur:x})}
+    else if(t==='count'){const r=bi(e[1],R,'rule');cnt[e[1]]=e[2];snap(`count[${r.prem.join('∧')}⇒${r.c}] = ${e[2]}`+(e[2]===0?` → ${r.c} siap masuk agenda`:''),{hit:[e[1]]})}
+    else if(t==='goal'){const x=bi(e[1],syms,'simbol');inf.add(x);snap(`✔ ${x} adalah query → KB ⊨ ${x}`,{cur:x,good:1})}
+    else if(t==='note'||t==='step')snap(e[1])});
+  return{S,render:s=>fcView(G,syms,R,s)}}
+function cbTT(ev){const cols=[],rows=[];let cur=[];
+  ev.forEach(e=>{if(e[0]==='col')cols.push(e[1]);else if(e[0]==='cell')cur[e[1]]=e[2];else if(e[0]==='row'){rows.push({c:cur,kb:e[1],a:e[2],ln:e.ln});cur=[]}});
+  if(!rows.length)throw Error('Belum ada baris. Panggil viz_cell(kolom, nilai) lalu viz_row(kb, alpha) untuk tiap model.');
+  const B=v=>v===1?'T':v===0?'F':v==null?'':String(v);
+  const S=rows.map((r,i)=>({ln:r.ln,msg:`Model ${i+1}: ${cols.map((c,k)=>c+'='+B(r.c[k])).join(' ')} → KB ${r.kb?'TRUE':'false'}`+(r.kb?`, α ${r.a?'TRUE ✓':'FALSE ✘ (contoh penyangkal)'}`:''),i}));
+  const ent=rows.every(r=>!r.kb||r.a);
+  S.push({ln:EL,msg:ent?`✔ KB ⊨ α: di semua model yang membuat KB benar (${rows.filter(r=>r.kb).length} baris hijau), α juga benar.`:'✘ KB ⊭ α: ada model yang membuat KB benar tetapi α salah (baris merah).',i:rows.length-1,good:ent});
+  return{S,render:s=>{viz.innerHTML=`<table class="t"><tr>${cols.map(x=>`<th>${esc(x)}</th>`).join('')}<th>KB</th><th>α</th></tr>`+
+    rows.slice(0,s.i+1).map((r,i)=>`<tr class="${i===s.i&&!s.good&&s.msg[0]!=='✘'?'on':''} ${r.kb?(r.a?'kb':'bad'):''}">${cols.map((_,k)=>`<td>${B(r.c[k])}</td>`).join('')}<td><b>${r.kb?'T':'F'}</b></td><td><b>${r.a?'T':'F'}</b></td></tr>`).join('')+'</table>'}}}
+function cbTheta(ev){const S=[],th=[];
+  ev.forEach(e=>{if(e[0]==='theta'){th.push([e[1],e[2]]);S.push({ln:EL,msg:`Tambah ${e[1]}/${e[2]} ke θ`,th:[...th]})}else if(e[0]==='note'||e[0]==='step')S.push({ln:EL,msg:e[1],th:[...th]})});
+  if(!S.length)throw Error('Tidak ada event. Gunakan viz_step("teks") dan viz_theta("x","Term") untuk menampilkan langkah unifikasi.');
+  S.push({ln:EL,msg:'Selesai. θ = {'+th.map(t=>t[0]+'/'+t[1]).join(', ')+'}',th:[...th],good:1});
+  return{S,render:s=>{viz.innerHTML=`<div class="big">θ</div><div class="chips">${s.th.map(t=>`<span class="u">${esc(t[0])} / ${esc(t[1])}</span>`).join('')||'<span>{ } kosong</span>'}</div><div class="sub">Setiap viz_step()/viz_theta() dari kodemu menjadi satu langkah.</div>`}}}
+
+/* ---------- Fuzzy dari kode ---------- */
+function plotGen(p){const W=460,H=214,L=40,R=16,T=20,B=28;let ymax=1;p.curves.forEach(c=>c.pts.forEach(q=>{if(q[1]>ymax)ymax=q[1]}));p.hl.forEach(h=>{if(h.y>ymax)ymax=h.y});ymax=ymax>1.001?Math.ceil(ymax):1;
+  const X=x=>L+(x-p.min)/(p.max-p.min||1)*(W-L-R),Y=y=>T+(1-y/ymax)*(H-T-B);let g=`<line class="ax" x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}"/><line class="ax" x1="${L}" y1="${Y(0)}" x2="${L}" y2="${Y(ymax)}"/>`;
+  [0,ymax/2,ymax].forEach(y=>g+=`<text class="tx s" x="${L-16}" y="${Y(y)}">${+y.toFixed(2)}</text>`);for(let k=0;k<=4;k++){const x=p.min+(p.max-p.min)*k/4;g+=`<text class="tx s" x="${X(x)}" y="${H-10}">${+x.toFixed(2)}</text>`}
+  p.curves.forEach((c,k)=>{if(!c.pts.length)return;const col=PAL[k%8],pts=c.pts.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+    if(c.shade)g+=`<polygon points="${X(c.pts[0][0])},${Y(0)} ${pts} ${X(c.pts[c.pts.length-1][0])},${Y(0)}" style="fill:${col};opacity:.22"/>`;
+    g+=`<polyline class="mfl" points="${pts}" style="stroke:${col}"/>`;});
+  p.hl.forEach(h=>g+=`<line x1="${L}" y1="${Y(h.y)}" x2="${W-R}" y2="${Y(h.y)}" style="stroke:var(--mute);stroke-dasharray:4 4"/>`);
+  p.vl.forEach(v=>g+=`<line x1="${X(v.x)}" y1="${Y(0)}" x2="${X(v.x)}" y2="${Y(ymax)}" style="stroke:#ff2e7e;stroke-width:2.2"/><text class="tx s a" x="${Math.min(W-30,Math.max(L+24,X(v.x)))}" y="${T-8}">${esc(v.lab)}</text>`);
+  return`<svg viewBox="0 0 ${W} ${H}" class="plot">${g}</svg>`}
+function cbFZ(ev){const PL=[],CV=[],res=[],S=[];
+  const clone=()=>PL.map(p=>({...p,curves:p.curves.map(c=>({...c,pts:[...c.pts]})),vl:[...p.vl],hl:[...p.hl]}));
+  const snap=(msg,ex={})=>S.push({ln:EL,msg,P:clone(),res:[...res],...ex});
+  ev.forEach(e=>{const t=e[0];
+    if(t==='plot')PL.push({title:e[1],min:e[2],max:e[3],curves:[],vl:[],hl:[]});
+    else if(t==='curve'){const c={name:e[2],pts:[],shade:0};bi(e[1],PL,'plot').curves.push(c);CV.push(c)}
+    else if(t==='point')bi(e[1],CV,'kurva').pts.push([e[2],e[3]]);
+    else if(t==='shade')bi(e[1],CV,'kurva').shade=1;
+    else if(t==='vline')bi(e[1],PL,'plot').vl.push({x:e[2],lab:e[3]});
+    else if(t==='hline')bi(e[1],PL,'plot').hl.push({y:e[2],lab:e[3]});
+    else if(t==='result')res.push([e[1],e[2]]);
+    else if(t==='step')snap(e[1]);else if(t==='note')snap(e[1])});
+  if(!PL.length)throw Error('Belum ada grafik. Panggil viz_plot("judul", min, max), viz_curve(...), lalu viz_point(...).');
+  snap(res.length?'✔ '+res.map(r=>`${r[0]} = ${f2(r[1])}`).join(', '):'Selesai.',{good:res.length>0});
+  return{S,render:s=>{viz.innerHTML=`<div class="plots">${s.P.map(p=>`<figure><figcaption>${esc(p.title)}</figcaption><div class="lg">${p.curves.map((c,k)=>`<span style="color:${PAL[k%8]}">● ${esc(c.name)}</span>`).join('')}</div>${plotGen(p)}</figure>`).join('')}</div>`+s.res.map(r=>`<div class="big">${esc(r[0])} = ${f2(r[1])}</div>`).join('')}}}
+
+const APIREF={
+csp:`<details open class="api"><summary>API visualisasi CSP</summary><table><tr><th>Fungsi</th><th>Arti</th></tr>
+<tr><td><code>viz_var("WA")</code></td><td>buat node, mengembalikan indeks (0,1,2,…)</td></tr>
+<tr><td><code>viz_value("R")</code></td><td>tambah nilai domain (mis. warna), mengembalikan indeks</td></tr>
+<tr><td><code>viz_edge(a, b)</code></td><td>constraint ≠ antara dua node</td></tr>
+<tr><td><code>viz_pos(v, x, y)</code></td><td>posisi node, skala 0–100 (opsional)</td></tr>
+<tr><td><code>viz_hide(v, nilai)</code></td><td>buang nilai dari domain awal tanpa membuat langkah (mis. kata yang panjangnya beda)</td></tr>
+<tr><td><code>viz_assign(v, nilai)</code> / <code>viz_unassign(v)</code></td><td>assign dan backtrack</td></tr>
+<tr><td><code>viz_prune(v, nilai)</code> / <code>viz_restore(v, nilai)</code></td><td>hapus / pulihkan nilai dari domain (FC, AC-3)</td></tr>
+<tr><td><code>viz_check(a, b)</code></td><td>sorot arc a→b (AC-3)</td></tr>
+<tr><td><code>viz_fail(v)</code>, <code>viz_solved()</code></td><td>domain kosong; solusi ditemukan</td></tr>
+<tr><td><code>viz_note("teks")</code></td><td>satu langkah berisi catatan</td></tr></table>
+<div class="sub">Baris kodemu yang sedang berjalan disorot di editor saat kamu menekan Putar atau ›: merah muda = baris pemanggil viz_*, muda = baris sebelumnya di blok yang sama, biru = blok pembungkus (if / for / def). Python: <code>from viz import *</code>. C: <code>#include &lt;viz&gt;</code>. Struct belum didukung interpreter C; pakai int, array, pointer, rekursi.</div></details>`,
+minimax:`<details open class="api"><summary>API visualisasi Minimax</summary><table><tr><th>Fungsi</th><th>Arti</th></tr>
+<tr><td><code>viz_enter(is_max)</code></td><td>masuk node internal (1/True = MAX, 0/False = MIN)</td></tr>
+<tr><td><code>viz_leaf(nilai)</code></td><td>daun bernilai utilitas</td></tr>
+<tr><td><code>viz_ab(alpha, beta)</code></td><td>tampilkan α, β di node saat ini</td></tr>
+<tr><td><code>viz_leave(nilai)</code></td><td>keluar node dengan nilai hasilnya</td></tr>
+<tr><td><code>viz_cut(n)</code></td><td>pangkas, n cabang tersisa tidak dikunjungi (✂)</td></tr></table>
+<div class="sub">Pohon yang digambar = pohon pemanggilan fungsimu, jadi cabang yang dipangkas memang tidak muncul. Nilai ≥ 1000000 ditampilkan sebagai ∞.</div></details>`,
+logika:`<details open class="api"><summary>API visualisasi Logika</summary><table><tr><th>Mode</th><th>Fungsi</th></tr>
+<tr><td>Forward chaining</td><td><code>viz_sym("A")</code>, <code>viz_rule(konklusi)</code>→id, <code>viz_premise(rule, simbol)</code>, <code>viz_agenda(s)</code>, <code>viz_infer(s)</code>, <code>viz_count(rule, n)</code>, <code>viz_goal(s)</code></td></tr>
+<tr><td>Tabel kebenaran</td><td><code>viz_col("P")</code>→id, <code>viz_cell(kolom, 0/1)</code>, <code>viz_row(kb, alpha)</code></td></tr>
+<tr><td>Unifikasi / umum</td><td><code>viz_step("teks")</code>, <code>viz_theta("x", "Term")</code>, <code>viz_note("teks")</code></td></tr></table>
+<div class="sub">Mode dipilih otomatis dari fungsi yang kamu panggil.</div></details>`,
+fuzzy:`<details open class="api"><summary>API visualisasi Fuzzy</summary><table><tr><th>Fungsi</th><th>Arti</th></tr>
+<tr><td><code>viz_plot("judul", xmin, xmax)</code></td><td>buat grafik, mengembalikan id</td></tr>
+<tr><td><code>viz_curve(plot, "nama")</code></td><td>buat kurva, mengembalikan id</td></tr>
+<tr><td><code>viz_point(kurva, x, y)</code></td><td>tambah titik (panggil dalam loop)</td></tr>
+<tr><td><code>viz_shade(kurva)</code></td><td>warnai area di bawah kurva</td></tr>
+<tr><td><code>viz_vline(plot, x, "label")</code> / <code>viz_hline(plot, y, "label")</code></td><td>garis input, z*, atau α</td></tr>
+<tr><td><code>viz_step("teks")</code></td><td>akhiri satu langkah (grafik tampil sampai titik ini)</td></tr>
+<tr><td><code>viz_result("nama", nilai)</code></td><td>tampilkan hasil defuzzifikasi</td></tr></table></details>`};
+
+/* ---------- app shell ---------- */
+const T={csp:CSP,minimax:MM,logika:LG,fuzzy:FZ};
+let mode=store.get('kka-mode')||'def';if(!['def','py','c'].includes(mode))mode='def';
+const mkey=()=>'kka-'+tab+(mode==='def'?'':'-'+mode);
+const presetsOf=()=>mode==='def'?T[tab].presets:CODE[tab][mode];
+/* ---------- penyorot baris kode (gaya VisuAlgo) ---------- */
+const hlI=$('#hli'),LH=22.4,PAD=12;
+function ctxLines(ln){const L=code.value.split('\n'),ind=t=>t.match(/^\s*/)[0].replace(/\t/g,'    ').length,
+  skip=t=>!t.trim()||/^\s*(#|\/\/)/.test(t),isHead=t=>/[:{]\s*(#.*|\/\/.*)?$/.test(t.trim()),isViz=t=>/^\s*viz_/.test(t);
+  const me=L[ln-1];if(me==null)return null;const hdr=[],med=[];let cur=ind(me);
+  for(let i=ln-2;i>=0&&cur>0;i--){const t=L[i];if(skip(t)||/^\s*\}\s*$/.test(t))continue;const n=ind(t);if(n<cur){hdr.push(i+1);cur=n}}
+  const k=ind(me);for(let i=ln-2;i>=0&&med.length<4;i--){const t=L[i];if(skip(t)||ind(t)!==k||isHead(t)||isViz(t)||/^\s*\}/.test(t))break;med.push(i+1)}
+  return{cur:ln,hdr,med}}
+function hlClear(){hlI.innerHTML='';$('#leg').style.display='none'}
+function hlShow(ln){if(!ln||mode==='def')return hlClear();const c=ctxLines(ln);if(!c)return hlClear();
+  const bar=(n,k)=>`<div class="bar ${k}" style="top:${PAD+(n-1)*LH}px"></div>`;
+  $('#leg').style.display='';hlI.innerHTML=c.hdr.map(n=>bar(n,'h')).join('')+c.med.map(n=>bar(n,'m')).join('')+bar(c.cur,'s');
+  const top=PAD+(ln-1)*LH;if(top<code.scrollTop+LH||top>code.scrollTop+code.clientHeight-2*LH)code.scrollTop=Math.max(0,top-code.clientHeight/2);
+  hlI.style.transform=`translateY(${-code.scrollTop}px)`}
+code.addEventListener('scroll',()=>{hlI.style.transform=`translateY(${-code.scrollTop}px)`});
+code.addEventListener('input',hlClear);
+function gutter(){const n=code.value.split('\n').length;$('#gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
+code.addEventListener('scroll',()=>{$('#gut').scrollTop=code.scrollTop});
+function save(){store.set(mkey(),code.value)}
+function run(keepEnd){if(mode!=='def')return runCode();stop();errEl.textContent='';try{T[tab].run(code.value,keepEnd)}catch(e){errEl.textContent='⚠ '+e.message}}
+function applyPreset(name){const p=presetsOf()[name];if(p==null)return;const t=typeof p==='string'?p:p.t;code.value=t;
+  if(p.o)Object.entries(p.o).forEach(([k,v])=>{const el=$('#'+k);if(el)el.value=v});$('#preset').value=name;gutter();save();run()}
+function setTab(t){if(!T[t])t='csp';tab=t;stop();runTok++;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));const M=T[t];
+  $('#mode').value=mode;$('#opts').style.display=mode==='def'?'':'none';outWrap.style.display='none';setSt('');errEl.textContent='';
+  $('#preset').innerHTML=Object.keys(presetsOf()).map(k=>`<option>${esc(k)}</option>`).join('');$('#opts').innerHTML=M.opts;
+  $('#notesBody').innerHTML=mode==='def'?M.notes:APIREF[t]+M.notes.replace(/<div class="sub">Sintaks[\s\S]*?<\/div>\s*$/,'');extra.innerHTML='';
+  const saved=store.get(mkey()),om=mode==='def'&&store.get('kka-o-'+t);if(om){try{Object.entries(JSON.parse(om)).forEach(([k,v])=>{const el=$('#'+k);if(el)el.value=v})}catch(e){}}
+  if(saved!=null){code.value=saved;gutter();if(mode==='def')run();else load([{msg:'Kode tersimpan dimuat. Tekan Jalankan (Ctrl+Enter) untuk melihat visualisasinya.'}],()=>{viz.innerHTML=''})}
+  else applyPreset(Object.keys(presetsOf())[0])}
+$('#preset').onchange=e=>applyPreset(e.target.value);
+$('#mode').onchange=e=>{mode=e.target.value;store.set('kka-mode',mode);setTab(tab)};
+$('#opts').addEventListener('change',e=>{const o={};$$('#opts select').forEach(s=>o[s.id]=s.value);store.set('kka-o-'+tab,JSON.stringify(o));
+  if(e.target.id==='lm'){const k=Object.keys(LG.presets).find(k=>LG.presets[k].o.lm===e.target.value);if(k)return applyPreset(k)}run()});
+let deb;code.addEventListener('input',()=>{gutter();save();clearTimeout(deb);if(mode==='def')deb=setTimeout(()=>run(),650)});
+code.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=code.selectionStart;code.setRangeText(mode==='def'?'  ':'    ',s,code.selectionEnd,'end');gutter();save()}});
+$('#run').onclick=()=>run();
+$$('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab});
+window.addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+document.addEventListener('keydown',e=>{if(e.target===code||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){stop();show(st.i+1)}if(e.key==='ArrowLeft'){stop();show(st.i-1)}});
+setTab(location.hash.slice(1)||'csp');
+}
+</script>
+</body>
+</html>

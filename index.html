@@ -49,11 +49,11 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .ed{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);height:min(460px,60vh)}
-.gut{padding:12px 8px;text-align:right;color:var(--mute);font:13px/1.6 "JetBrains Mono",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:38px;opacity:.7}
+.gut{padding:12px 8px;text-align:right;color:var(--mute);font:14px/1.6 "JetBrains Mono",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:38px;opacity:.7}
 #code{flex:1;border:0;resize:none;background:transparent;padding:12px;font:14px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow:auto;tab-size:2}
 #code:focus-visible{outline:none}
 .cw{position:relative;flex:1;display:flex;min-width:0}#code{position:relative;z-index:1}#hl{position:absolute;inset:0;overflow:hidden;pointer-events:none}#hli{position:absolute;left:0;right:0;top:0;will-change:transform}
-.bar{position:absolute;left:0;right:0;height:22.4px;border-radius:3px}.bar.s{background:rgba(255,46,126,.22);box-shadow:inset 4px 0 #ff2e7e}.bar.m{background:rgba(255,46,126,.10);box-shadow:inset 4px 0 rgba(255,46,126,.45)}.bar.h{background:rgba(62,99,221,.12);box-shadow:inset 4px 0 #3e63dd}
+.hb{position:absolute;left:0;right:0;height:22.4px;border-radius:3px}.hb.s{background:rgba(255,46,126,.22);box-shadow:inset 4px 0 #ff2e7e}.hb.m{background:rgba(255,46,126,.10);box-shadow:inset 4px 0 rgba(255,46,126,.45)}.hb.h{background:rgba(62,99,221,.12);box-shadow:inset 4px 0 #3e63dd}
 .leg{font-size:12.5px;color:var(--mute);margin:4px 0 0}.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 #err{color:var(--acc);font-size:14px;font-weight:500;white-space:pre-wrap}#st{color:var(--mute);font-size:14px}
@@ -987,7 +987,7 @@ function ctxLines(ln){const L=code.value.split('\n'),ind=t=>t.match(/^\s*/)[0].r
   return{cur:ln,hdr,med}}
 function hlClear(){hlI.innerHTML='';$('#leg').style.display='none'}
 function hlShow(ln){if(!ln||mode==='def')return hlClear();const c=ctxLines(ln);if(!c)return hlClear();
-  const bar=(n,k)=>`<div class="bar ${k}" style="top:${PAD+(n-1)*LH}px"></div>`;
+  const bar=(n,k)=>`<div class="hb ${k}" style="top:${PAD+(n-1)*LH}px"></div>`;
   $('#leg').style.display='';hlI.innerHTML=c.hdr.map(n=>bar(n,'h')).join('')+c.med.map(n=>bar(n,'m')).join('')+bar(c.cur,'s');
   const top=PAD+(ln-1)*LH;if(top<code.scrollTop+LH||top>code.scrollTop+code.clientHeight-2*LH)code.scrollTop=Math.max(0,top-code.clientHeight/2);
   hlI.style.transform=`translateY(${-code.scrollTop}px)`}

@@ -25,6 +25,47 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="side" id="side" aria-label="Navigasi">
+  <a class="brand" href="#csp" aria-label="Lab Visual KKA, beranda"><b>Lab<i>KKA</i></b><span>Visualizer</span></a>
+  <p class="sec">Materi EAS</p>
+  <ul class="nav"><li><a href="#csp" data-go="csp"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.3 8.2l3.4 7.6M16.7 8.2l-3.4 7.6"/></svg><span>CSP</span></a></li><li><a href="#minimax" data-go="minimax"><svg viewBox="0 0 24 24"><rect x="9.5" y="2.5" width="5" height="5" rx="1"/><circle cx="6" cy="13" r="2.4"/><circle cx="18" cy="13" r="2.4"/><path d="M11 7.5 7.3 10.8M13 7.5l3.7 3.3M6 15.4v3M4 21h4M18 15.4v3M16 21h4"/></svg><span>Minimax &amp; α-β</span></a></li><li><a href="#logika" data-go="logika"><svg viewBox="0 0 24 24"><path d="M4 7h6M4 12h4M4 17h6"/><path d="M14 5l6 7-6 7"/></svg><span>Logika PL &amp; FOL</span></a></li><li><a href="#fuzzy" data-go="fuzzy"><svg viewBox="0 0 24 24"><path d="M2.5 19 8 6l4 8 4-8 5.5 13"/><path d="M2.5 19h19"/></svg><span>Fuzzy Logic</span></a></li></ul>
+  <hr>
+  <p class="sec">Sumber Belajar</p>
+  <ul class="nav">
+    <li><a href="docs/Cheat%20Sheet%20KKA%20EAS%20v2.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Cheat Sheet A4</span></a></li>
+  </ul>
+  <hr>
+  <p class="sec">External</p>
+  <ul class="nav">
+    <li><a href="https://my.its.ac.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/></svg><span>myITS Portal</span></a></li>
+  </ul>
+  <hr>
+  <p class="sec">Settings</p>
+  <ul class="nav">
+    <li><button id="themeBtn" type="button"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Mode gelap</span><small id="themeVal">Otomatis</small></button></li>
+  </ul>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="content"><div class="inner">
+  <header class="head">
+    <div style="display:flex;align-items:center;gap:12px"><button class="menu-btn" id="menuBtn" aria-label="Buka menu"><svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="pageTitle">CSP</h1></div>
+    <div class="prof">
+      <button class="avatar" id="avBtn" aria-label="Profil" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button>
+      <div class="pop card" id="pop" role="dialog" aria-label="Profil">
+        <div class="nm" id="pfName">Mahasiswa</div>
+        <div class="meta"><span id="pfNrp">NRP belum diisi</span><br><span id="pfRole">Konsep Kecerdasan Artifisial (M)</span></div>
+        <a href="https://my.its.ac.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Ke myITS Portal</a>
+        <button class="lnk" id="pfEdit" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ubah profil</button>
+        <form id="pfForm"><input id="inName" placeholder="Nama" autocomplete="name"><input id="inNrp" placeholder="NRP" inputmode="numeric"><div><button type="button" id="pfCancel">Batal</button><button class="pri" type="submit">Simpan</button></div></form>
+        <hr>
+        <button class="lnk warn" id="pfReset" type="button"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h11"/></svg>Hapus data tersimpan</button>
+      </div>
+    </div>
+  </header>
+  <section class="card hero"><h2 id="today"></h2><p id="heroTxt"></p><div class="chips" id="chips"></div></section>
+  <h2 class="label" id="secLabel">Editor &amp; Visualisasi</h2>
+
 <style>
 .top{padding:22px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
 .top h1{font-size:clamp(30px,4vw,44px);font-weight:600;text-wrap:balance}
@@ -132,6 +173,7 @@ table.t td.l{text-align:left}
     <div id="outWrap" style="display:none"><div class="sub">Output program (print / printf)</div><pre id="out" class="outp"></pre></div>
   </section>
 </main>
+</div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1067,6 +1109,116 @@ window.addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 document.addEventListener('keydown',e=>{if(e.target===code||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){stop();show(st.i+1)}if(e.key==='ArrowLeft'){stop();show(st.i-1)}});
 setTab(location.hash.slice(1)||'csp');
 }
+</script>
+<style id="skin">
+:root{--bg:light-dark(#f4f7fb,#0d1420);--panel:light-dark(#ffffff,#151f2e);--ink:light-dark(#1f2633,#e6ebf2);--mute:light-dark(#6b7686,#94a0b2);--line:light-dark(#e4e9f0,#243246);--soft:light-dark(#f7f9fc,#111a27);
+  --brand:light-dark(#1677ff,#4c9bff);--brand-soft:light-dark(#dcebff,#16304f);--brand-ink:light-dark(#0b4fc4,#9cc6ff);--navy:light-dark(#13306b,#cfe0ff);
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 28px rgba(16,24,40,.06)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button,select{border-radius:12px;border-color:var(--line)}
+.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.pri:hover{filter:brightness(1.06)}
+/* --- kerangka --- */
+.app{display:grid;grid-template-columns:276px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:40px 20px 24px;display:flex;flex-direction:column}
+.brand{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;margin:0 0 34px;line-height:1}
+.brand b{font:800 30px/1 Inter,sans-serif;color:var(--navy);letter-spacing:-.03em}.brand b i{font-style:normal;color:var(--brand)}
+.brand span{font:600 16.5px/1 Inter,sans-serif;margin-top:6px;letter-spacing:.01em}
+.sec{font-size:13px;color:var(--mute);margin:0 20px 12px}
+.side hr{border:0;border-top:1px solid var(--line);margin:22px 20px 26px}
+.nav{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.nav a,.nav button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:10px 18px;border:0;border-radius:12px;background:none;color:var(--ink);opacity:.82;
+  font:500 15px/1.35 Inter,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.nav a:hover,.nav button:hover{background:var(--soft);opacity:1}
+.nav a[aria-current=page]{background:var(--brand-soft);color:var(--brand-ink);opacity:1;font-weight:600}
+.nav svg{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.nav a[aria-current=page] svg{opacity:1;stroke:var(--brand)}
+.nav small{margin-left:auto;font-size:12px;color:var(--mute)}
+.content{min-width:0;padding:0 clamp(16px,4vw,56px) 40px}
+.inner{max-width:1500px;margin:0 auto}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:44px 16px 28px}
+.head h1{font-size:clamp(26px,2.6vw,31px)}
+.menu-btn{display:none}.scrim{display:none}
+/* --- kartu --- */
+.card{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.hero{padding:28px 32px;margin-bottom:28px}
+.hero h2{font-size:21px;margin:0 0 8px}
+.hero p{margin:0;color:var(--ink);opacity:.85;max-width:80ch}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero .chips span{font-family:Inter,system-ui,sans-serif;letter-spacing:0;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font-weight:500}
+.label{font-size:18px;font-weight:600;margin:0 0 16px 2px}
+.wrap{padding:0;gap:24px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pane{border-radius:18px;padding:24px;gap:14px;box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.ed{border-radius:14px}
+header.top{display:none}
+/* --- profil --- */
+.prof{position:relative}
+.avatar{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:0;background:linear-gradient(135deg,#5b5bf7,#1677ff);display:grid;place-items:center;box-shadow:0 4px 14px rgba(22,119,255,.35)}
+.avatar svg{width:24px;height:24px;fill:#fff}
+.avatar .ini{color:#fff;font-weight:700;font-size:16px}
+.pop{position:absolute;right:0;top:calc(100% + 10px);width:min(350px,88vw);padding:26px 28px 18px;z-index:50;display:none}
+.pop.open{display:block}
+.pop .nm{font-weight:600;font-size:16.5px}.pop .meta{color:var(--mute);font-size:14.5px;margin-top:6px;line-height:1.85}
+.pop a,.pop button.lnk{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:6px 0;min-height:36px;border:0;background:none;color:var(--ink);font:600 14.5px Inter,sans-serif;text-decoration:none;cursor:pointer;width:100%;text-align:left}
+.pop a:hover,.pop button.lnk:hover{color:var(--brand)}
+.pop svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pop hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
+.pop button.lnk.warn{color:#e5484d}
+.pop form{display:none;gap:8px;margin-top:14px}.pop form.open{display:grid}
+.pop input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft)}
+.pop form div{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;width:280px;z-index:60;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:55;display:none}.scrim.open{display:block}
+  .menu-btn{display:grid;place-items:center;width:44px;padding:0}
+  .head{padding:22px 0 18px}.hero{padding:20px}
+}
+</style>
+<script>
+(()=>{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const ST={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const INFO={
+ csp:{t:'Constraint Satisfaction Problem',d:'Backtracking, forward checking, AC-3, serta heuristik MRV, degree, dan LCV. Tulis variabel, domain, dan constraint, lalu ikuti tiap assignment dan pemangkasan domain.',c:['Backtracking','Forward Checking','AC-3','MRV / LCV','Crossword Soal 1']},
+ minimax:{t:'Adversarial Search',d:'Minimax dan alpha-beta pruning. MAX digambar kotak, MIN lingkaran; cabang yang dipangkas diberi tanda. Notasi v, α, β mengikuti PPT dosen.',c:['Minimax','Alpha-Beta','v ≥ β / v ≤ α','Soal 2 PPT']},
+ logika:{t:'Logika Proposisi & First-Order Logic',d:'Tabel kebenaran, forward chaining, konversi CNF 8 langkah, unifikasi, dan resolusi dengan format Ci + Cj, θ = {…} → klausa baru.',c:['Truth Table','Forward Chaining','CNF','Unifikasi','Resolusi FOL']},
+ fuzzy:{t:'Fuzzy Logic',d:'Fuzzifikasi, evaluasi aturan, agregasi, dan defuzzifikasi untuk Mamdani, Sugeno, dan Tsukamoto, lengkap dengan grafik fungsi keanggotaan.',c:['Mamdani','Sugeno','Tsukamoto','Centroid','Soal 4 & 5 PPT']}};
+const NAMES={csp:'CSP',minimax:'Minimax & α-β',logika:'Logika PL & FOL',fuzzy:'Fuzzy Logic'};
+function sync(){const t=INFO[location.hash.slice(1)]?location.hash.slice(1):'csp',I=INFO[t];
+  $$('.nav a[data-go]').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#pageTitle').textContent=NAMES[t];$('#heroTxt').textContent=I.d;
+  $('#today').textContent=I.t;
+  $('#chips').innerHTML='<span>'+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</span>'+I.c.map(x=>'<span>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
+  document.title=NAMES[t]+' · Lab Visual KKA';closeSide()}
+// sidebar mobile
+const side=$('#side'),scrim=$('#scrim');function closeSide(){side.classList.remove('open');scrim.classList.remove('open')}
+window.addEventListener('hashchange',sync);sync();
+$('#menuBtn').onclick=()=>{side.classList.add('open');scrim.classList.add('open')};scrim.onclick=closeSide;
+// tema
+const TH=['auto','light','dark'],TL={auto:'Otomatis',light:'Terang',dark:'Gelap'};let th=ST.get('kka-theme')||'auto';
+function applyTh(){if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=th;$('#themeVal').textContent=TL[th]}
+$('#themeBtn').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];ST.set('kka-theme',th);applyTh()};applyTh();
+// profil
+const pop=$('#pop'),av=$('#avBtn'),form=$('#pfForm');
+function prof(){const n=ST.get('kka-pf-name'),r=ST.get('kka-pf-nrp');$('#pfName').textContent=n||'Mahasiswa';$('#pfNrp').textContent=r||'NRP belum diisi';
+  const ini=(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+  av.innerHTML=ini?'<span class="ini">'+ini+'</span>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';av.setAttribute('aria-label','Profil '+(n||''))}
+function setPop(o){pop.classList.toggle('open',o);av.setAttribute('aria-expanded',o);if(!o)form.classList.remove('open')}
+av.onclick=e=>{e.stopPropagation();setPop(!pop.classList.contains('open'))};
+pop.addEventListener('click',e=>e.stopPropagation());document.addEventListener('click',()=>setPop(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setPop(false);closeSide()}});
+$('#pfEdit').onclick=()=>{$('#inName').value=ST.get('kka-pf-name')||'';$('#inNrp').value=ST.get('kka-pf-nrp')||'';form.classList.add('open');$('#inName').focus()};
+$('#pfCancel').onclick=()=>form.classList.remove('open');
+form.onsubmit=e=>{e.preventDefault();const n=$('#inName').value.trim(),r=$('#inNrp').value.trim();n?ST.set('kka-pf-name',n):ST.del('kka-pf-name');r?ST.set('kka-pf-nrp',r):ST.del('kka-pf-nrp');form.classList.remove('open');prof()};
+let armed=0;$('#pfReset').onclick=e=>{const b=e.currentTarget;if(!armed){armed=1;b.lastChild.textContent='Klik lagi untuk menghapus kode & profil';setTimeout(()=>{armed=0;b.lastChild.textContent='Hapus data tersimpan'},3000);return}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('kka-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+prof();
+})();
 </script>
 </body>
 </html>

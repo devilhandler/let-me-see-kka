@@ -55,11 +55,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
     <div class="prof">
       <button class="avatar" id="avBtn" aria-label="Profil" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button>
       <div class="pop card" id="pop" role="dialog" aria-label="Profil">
-        <div class="nm" id="pfName">Mahasiswa</div>
-        <div class="meta"><span id="pfNrp">NRP belum diisi</span><br><span id="pfRole">Konsep Kecerdasan Artifisial (M)</span></div>
         <a href="https://my.its.ac.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Ke myITS Portal</a>
-        <button class="lnk" id="pfEdit" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ubah profil</button>
-        <form id="pfForm"><input id="inName" placeholder="Nama" autocomplete="name"><input id="inNrp" placeholder="NRP" inputmode="numeric"><div><button type="button" id="pfCancel">Batal</button><button class="pri" type="submit">Simpan</button></div></form>
         <hr>
         <button class="lnk warn" id="pfReset" type="button"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h11"/></svg>Hapus data tersimpan</button>
       </div>
@@ -1207,20 +1203,13 @@ const TH=['auto','light','dark'],TL={auto:'Otomatis',light:'Terang',dark:'Gelap'
 function applyTh(){if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=th;$('#themeVal').textContent=TL[th]}
 $('#themeBtn').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];ST.set('kka-theme',th);applyTh()};applyTh();
 // profil
-const pop=$('#pop'),av=$('#avBtn'),form=$('#pfForm');
-function prof(){const n=ST.get('kka-pf-name'),r=ST.get('kka-pf-nrp');$('#pfName').textContent=n||'Mahasiswa';$('#pfNrp').textContent=r||'NRP belum diisi';
-  const ini=(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
-  av.innerHTML=ini?'<span class="ini">'+ini+'</span>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';av.setAttribute('aria-label','Profil '+(n||''))}
-function setPop(o){pop.classList.toggle('open',o);av.setAttribute('aria-expanded',o);if(!o)form.classList.remove('open')}
+const pop=$('#pop'),av=$('#avBtn');
+function setPop(o){pop.classList.toggle('open',o);av.setAttribute('aria-expanded',o)}
 av.onclick=e=>{e.stopPropagation();setPop(!pop.classList.contains('open'))};
 pop.addEventListener('click',e=>e.stopPropagation());document.addEventListener('click',()=>setPop(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setPop(false);closeSide()}});
-$('#pfEdit').onclick=()=>{$('#inName').value=ST.get('kka-pf-name')||'';$('#inNrp').value=ST.get('kka-pf-nrp')||'';form.classList.add('open');$('#inName').focus()};
-$('#pfCancel').onclick=()=>form.classList.remove('open');
-form.onsubmit=e=>{e.preventDefault();const n=$('#inName').value.trim(),r=$('#inNrp').value.trim();n?ST.set('kka-pf-name',n):ST.del('kka-pf-name');r?ST.set('kka-pf-nrp',r):ST.del('kka-pf-nrp');form.classList.remove('open');prof()};
-let armed=0;$('#pfReset').onclick=e=>{const b=e.currentTarget;if(!armed){armed=1;b.lastChild.textContent='Klik lagi untuk menghapus kode & profil';setTimeout(()=>{armed=0;b.lastChild.textContent='Hapus data tersimpan'},3000);return}
+let armed=0;$('#pfReset').onclick=e=>{const b=e.currentTarget;if(!armed){armed=1;b.lastChild.textContent='Klik lagi untuk menghapus kode tersimpan';setTimeout(()=>{armed=0;b.lastChild.textContent='Hapus data tersimpan'},3000);return}
   try{Object.keys(localStorage).filter(k=>k.startsWith('kka-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
-prof();
 })();
 </script>
 <style id="anim">

@@ -35,6 +35,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
   <hr>
   <p class="sec">Sumber Belajar</p>
   <ul class="nav">
+    <li><a href="#latihan" data-go="latihan"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/></svg><span>Latihan Soal EAS</span></a></li>
     <li><a href="docs/Cheat%20Sheet%20KKA%20EAS%20v2.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Cheat Sheet A4</span></a></li>
   </ul>
   <hr>
@@ -172,6 +173,226 @@ table.t td.l{text-align:left}
     <div id="outWrap" style="display:none"><div class="sub">Output program (print / printf)</div><pre id="out" class="outp"></pre></div>
   </section>
 </main>
+<section id="latihan" hidden>
+<div class="card hero"><h2>Latihan Soal EAS</h2><p>18 soal mirip EAS: kebanyakan studi kasus (sekitar 80%) dan sisanya teori. Kerjakan dulu di kertas, lalu buka pembahasan. Tombol <b>Coba di visualizer</b> membuka soal itu di editor supaya langkahnya bisa diputar. Ingat: nilai EAS diberikan per langkah, jadi tulis langkahnya, bukan hanya jawaban akhir.</p>
+<div class="chips lf" role="group" aria-label="Filter topik"><button type="button" class="on" data-f="all">Semua (18)</button><button type="button" data-f="csp">CSP (4)</button><button type="button" data-f="minimax">Minimax & α-β (4)</button><button type="button" data-f="logika">Logika PL & FOL (6)</button><button type="button" data-f="fuzzy">Fuzzy Logic (4)</button><button type="button" id="lOpen" class="ghost">Buka semua pembahasan</button></div></div>
+<div class="qlist"><article class="card qz" data-t="csp" id="soal-1">
+<header><span class="qn">Soal 1</span><span class="qt t-csp">CSP</span><span class="qj">Studi kasus</span></header>
+<h3>Penjadwalan ujian (BT + FC, MRV + Degree)</h3>
+<div class="qs"><p>Enam mata kuliah akan dijadwalkan ke tiga slot ujian: <b>S1, S2, S3</b>. Pasangan berikut memiliki mahasiswa yang sama sehingga <b>tidak boleh</b> berada di slot yang sama:</p>
+<p class="mono">KKA–PPL, KKA–SO, KKA–DAA, PPL–SO, PPL–PWEB, SO–DAA, SO–TG, DAA–TG, PWEB–TG</p>
+<ol type="a"><li>Modelkan sebagai CSP (X, D, C) dan gambar constraint graph-nya.</li>
+<li>Selesaikan dengan <b>Backtracking + Forward Checking</b>. Pilih variabel dengan <b>MRV</b>; jika seri gunakan <b>Degree</b>; jika masih seri gunakan urutan KKA, PPL, SO, PWEB, DAA, TG. Nilai dicoba berurutan S1, S2, S3. Tuliskan domain setiap variabel di setiap langkah.</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="csp1"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> X = {KKA, PPL, SO, PWEB, DAA, TG}; D<sub>i</sub> = {S1, S2, S3}; C = 9 constraint biner ≠ sesuai daftar. Degree awal: SO = 4; KKA, PPL, DAA, TG = 3; PWEB = 2.</p>
+<p><b>b)</b> Domain setelah setiap assignment (angka = slot; <b>tebal</b> = sudah di-assign):</p><table class="lt"><tr><th>Langkah</th><th>KKA</th><th>PPL</th><th>SO</th><th>PWEB</th><th>DAA</th><th>TG</th></tr><tr><td>Awal</td><td>123</td><td>123</td><td>123</td><td>123</td><td>123</td><td>123</td></tr><tr><td>1. SO = S1 (MRV seri, Degree SO = 4)</td><td>23</td><td>23</td><td><b>1</b></td><td>123</td><td>23</td><td>23</td></tr><tr><td>2. KKA = S2 (MRV & Degree seri → urutan)</td><td><b>2</b></td><td>3</td><td><b>1</b></td><td>123</td><td>3</td><td>23</td></tr><tr><td>3. PPL = S3 (MRV: PPL dan DAA sisa 1 → urutan)</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>12</td><td>3</td><td>23</td></tr><tr><td>4. DAA = S3</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>12</td><td><b>3</b></td><td>2</td></tr><tr><td>5. TG = S2</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>1</td><td><b>3</b></td><td><b>2</b></td></tr><tr><td>6. PWEB = S1</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td><b>1</b></td><td><b>3</b></td><td><b>2</b></td></tr></table><p><b>Solusi:</b> S1 = {SO, PWEB}, S2 = {KKA, TG}, S3 = {PPL, DAA}. Tanpa backtrack.</p>
+<p class="tip">Degree dihitung terhadap variabel yang <i>belum</i> di-assign. Pada langkah 2, KKA, PPL, DAA, dan TG masing-masing tinggal punya 2 tetangga yang belum di-assign, jadi tetap seri.</p></div></details>
+</article>
+<article class="card qz" data-t="csp" id="soal-2">
+<header><span class="qn">Soal 2</span><span class="qt t-csp">CSP</span><span class="qj">Studi kasus</span></header>
+<h3>Arc consistency (AC-3)</h3>
+<div class="qs"><p>Variabel A, B, C, D dengan domain {1, 2, 3, 4} dan constraint <span class="mono">A &lt; B, B &lt; C, C &lt; D</span>.</p>
+<ol type="a"><li>Jalankan AC-3 dengan antrian awal A→B, B→A, B→C, C→B, C→D, D→C. Tulis setiap revisi yang menghapus nilai dan arc yang dimasukkan kembali ke antrian.</li>
+<li>Apakah masih perlu backtracking setelah AC-3?</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="csp2"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>REVISE(X<sub>i</sub>, X<sub>j</sub>) menghapus nilai x dari D(X<sub>i</sub>) yang tidak punya pasangan y di D(X<sub>j</sub>). Jika D(X<sub>i</sub>) berubah, arc X<sub>k</sub>→X<sub>i</sub> (k ≠ j) dimasukkan lagi.</p><table class="lt"><tr><th>Arc</th><th>Dihapus</th><th>Domain baru</th><th>Masuk antrian lagi</th></tr><tr><td>A→B</td><td>4</td><td>A = {1,2,3}</td><td>—</td></tr><tr><td>B→A</td><td>1</td><td>B = {2,3,4}</td><td>C→B</td></tr><tr><td>B→C</td><td>4</td><td>B = {2,3}</td><td>A→B</td></tr><tr><td>C→B</td><td>1, 2</td><td>C = {3,4}</td><td>D→C</td></tr><tr><td>C→D</td><td>4</td><td>C = {3}</td><td>B→C</td></tr><tr><td>D→C</td><td>1, 2, 3</td><td>D = {4}</td><td>—</td></tr><tr><td>A→B</td><td>3</td><td>A = {1,2}</td><td>—</td></tr><tr><td>B→C</td><td>3</td><td>B = {2}</td><td>A→B</td></tr><tr><td>A→B</td><td>2</td><td>A = {1}</td><td>—</td></tr></table><p>Arc lain yang diproses tidak menghapus apa pun.</p>
+<p><b>b)</b> Hasil akhir A = {1}, B = {2}, C = {3}, D = {4}. Semua domain tunggal, jadi AC-3 saja sudah menghasilkan solusi tanpa backtracking.</p></div></details>
+</article>
+<article class="card qz" data-t="csp" id="soal-3">
+<header><span class="qn">Soal 3</span><span class="qt t-csp">CSP</span><span class="qj">Studi kasus</span></header>
+<h3>Forward Checking vs AC-3</h3>
+<div class="qs"><p>Variabel X, Y, Z, W dengan domain {M, H, B}. Constraint: <span class="mono">X ≠ Y, X ≠ Z, W ≠ Y, W ≠ Z, Y ≠ Z</span>, serta constraint unary <span class="mono">X = M</span> dan <span class="mono">W = H</span>.</p>
+<ol type="a"><li>Jalankan Backtracking + Forward Checking dengan urutan variabel X, Y, Z, W dan nilai M, H, B.</li>
+<li>Jalankan AC-3 sebelum assignment pertama (MAC).</li>
+<li>Jelaskan mengapa AC-3 mendeteksi kegagalan lebih awal.</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="csp3"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba FC</button><button type="button" class="pri try" data-k="csp3b"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba AC-3 (MAC)</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>Node consistency dulu: D(X) = {M}, D(W) = {H}.</p>
+<p><b>a) BT + FC</b></p><ol>
+<li>X = M → FC: D(Y) = {H, B}, D(Z) = {H, B}.</li>
+<li>Y = H → FC hapus H dari D(W) → D(W) = {} → gagal, coba nilai lain.</li>
+<li>Y = B → FC: D(Z) = {H}.</li>
+<li>Z = H → FC hapus H dari D(W) → D(W) = {} → gagal. Z tidak punya nilai lain → backtrack ke Y, lalu ke X.</li></ol>
+<p>Kesimpulan: <b>tidak ada solusi</b> (4 assignment, 4 backtrack).</p>
+<p><b>b) AC-3 awal</b>: Y→X hapus M, Y→W hapus H → D(Y) = {B}. Z→X hapus M, Z→W hapus H → D(Z) = {B}. Z→Y hapus B → <b>D(Z) kosong</b> → gagal tanpa satu pun assignment.</p>
+<p><b>c)</b> FC hanya memeriksa arc dari variabel yang baru di-assign ke tetangganya. AC-3 memeriksa <i>semua</i> arc, termasuk antar-variabel yang belum di-assign (Y–Z), sehingga konflik "Y dan Z sama-sama hanya bisa B" langsung ketahuan.</p></div></details>
+</article>
+<article class="card qz" data-t="csp" id="soal-4">
+<header><span class="qn">Soal 4</span><span class="qt t-csp">CSP</span><span class="qj">Teori</span></header>
+<h3>Konsep dan heuristik CSP</h3>
+<div class="qs"><ol type="a"><li>Jelaskan komponen CSP serta beri contoh constraint unary, binary, dan global.</li>
+<li>Jelaskan MRV, Degree, dan LCV. Mana yang memilih <i>variabel</i> dan mana yang memilih <i>nilai</i>?</li>
+<li>Mengapa kompleksitas AC-3 adalah O(c·d³)?</li></ol></div>
+<div class="qa"></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> CSP = (X, D, C): X himpunan variabel, D domain tiap variabel, C constraint yang membatasi kombinasi nilai. Unary: <span class="mono">SA ≠ hijau</span>. Binary: <span class="mono">SA ≠ WA</span>. Global: <span class="mono">AllDiff(A, B, C)</span> (melibatkan banyak variabel sekaligus).</p>
+<p><b>b)</b> <b>MRV</b> (Minimum Remaining Values): pilih variabel dengan nilai legal paling sedikit, "fail-first". <b>Degree</b>: pemutus seri MRV, pilih variabel dengan constraint terbanyak ke variabel yang belum di-assign. <b>LCV</b> (Least Constraining Value): pilih nilai yang paling sedikit menghapus pilihan tetangga, "fail-last". MRV dan Degree memilih <b>variabel</b>; LCV memilih <b>nilai</b>.</p>
+<p><b>c)</b> Ada c constraint biner → paling banyak 2c arc. Satu arc X<sub>k</sub>→X<sub>i</sub> bisa masuk antrian lagi paling banyak d kali (setiap kali D(X<sub>i</sub>) kehilangan nilai). Satu REVISE memeriksa d × d pasangan nilai. Total O(c · d · d²) = O(c·d³).</p></div></details>
+</article>
+<article class="card qz" data-t="minimax" id="soal-5">
+<header><span class="qn">Soal 5</span><span class="qt t-minimax">Minimax & α-β</span><span class="qj">Studi kasus</span></header>
+<h3>Alpha-beta 2 level</h3>
+<div class="qs"><p>Root A adalah MAX dengan tiga anak MIN: B, C, D. Nilai daun dari kiri ke kanan:</p>
+<p class="mono">B: 6, 3, 9 &nbsp;|&nbsp; C: 8, 2, 7 &nbsp;|&nbsp; D: 5, 10, 4</p>
+<ol type="a"><li>Hitung nilai minimax setiap node dan langkah terbaik MAX.</li>
+<li>Jalankan alpha-beta pruning dari kiri ke kanan. Tulis v, α, β di setiap node dan tandai daun yang dipangkas.</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="mm1"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> B = min(6, 3, 9) = 3; C = min(8, 2, 7) = 2; D = min(5, 10, 4) = 4; A = max(3, 2, 4) = <b>4</b>. MAX memilih D.</p>
+<p><b>b)</b></p><ol>
+<li>A: α = −∞, β = +∞. Turun ke B dengan (α, β) yang sama.</li>
+<li>B (MIN): 6 → v = 6, β = 6; 3 → v = 3, β = 3; 9 → v = 3. Kembali v = 3. Di A: v = 3, α = 3.</li>
+<li>C (MIN) menerima α = 3, β = +∞: 8 → v = 8, β = 8; 2 → v = 2, β = 2. <b>v = 2 ≤ α = 3 → prune</b>, daun 7 tidak dievaluasi. Kembali 2. Di A: v tetap 3.</li>
+<li>D (MIN) menerima α = 3, β = +∞: 5 → v = 5, β = 5; 10 → v = 5; 4 → v = 4, β = 4. Kembali 4. Di A: v = 4, α = 4.</li></ol>
+<p>Nilai root = <b>4</b> (sama dengan minimax). Daun dievaluasi 8 dari 9; yang dipangkas: daun <b>7</b> di C.</p></div></details>
+</article>
+<article class="card qz" data-t="minimax" id="soal-6">
+<header><span class="qn">Soal 6</span><span class="qt t-minimax">Minimax & α-β</span><span class="qj">Studi kasus</span></header>
+<h3>Alpha-beta 3 level (MAX–MIN–MAX)</h3>
+<div class="qs"><p>Root A (MAX) punya dua anak MIN: B dan C. B punya anak MAX D dan E; C punya anak MAX F dan G. Nilai daun:</p>
+<p class="mono">D: 3, 8 &nbsp;|&nbsp; E: 9, 5 &nbsp;|&nbsp; F: 2, 1 &nbsp;|&nbsp; G: 4, 7</p>
+<p>Jalankan alpha-beta pruning dari kiri ke kanan. Tulis v, α, β di setiap node, tentukan nilai root, dan sebutkan daun yang dipangkas.</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="mm2"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><ol>
+<li>D (MAX), α = −∞, β = +∞: 3 → v = 3, α = 3; 8 → v = 8, α = 8. Kembali 8.</li>
+<li>B (MIN): v = 8, β = 8.</li>
+<li>E (MAX) menerima α = −∞, β = 8: 9 → v = 9, α = 9. <b>v = 9 ≥ β = 8 → prune</b>, daun 5 dipangkas. Kembali 9.</li>
+<li>B: v = min(8, 9) = 8. Kembali 8. Di A: v = 8, α = 8.</li>
+<li>C (MIN) menerima α = 8, β = +∞. F (MAX) menerima α = 8, β = +∞: 2 → v = 2; 1 → v = 2. Kembali 2.</li>
+<li>C: v = 2, β = 2. <b>v = 2 ≤ α = 8 → prune</b>, seluruh subpohon G (daun 4 dan 7) dipangkas.</li></ol>
+<p>Nilai root = <b>8</b>, MAX memilih B. Daun dievaluasi 5 dari 8; yang dipangkas: 5, 4, 7.</p></div></details>
+</article>
+<article class="card qz" data-t="minimax" id="soal-7">
+<header><span class="qn">Soal 7</span><span class="qt t-minimax">Minimax & α-β</span><span class="qj">Studi kasus</span></header>
+<h3>Root MIN</h3>
+<div class="qs"><p>Root A adalah <b>MIN</b> dengan tiga anak MAX: B, C, D. Nilai daun:</p>
+<p class="mono">B: 4, 7 &nbsp;|&nbsp; C: 2, 9 &nbsp;|&nbsp; D: 8, 1</p>
+<p>Jalankan alpha-beta dari kiri ke kanan dan tentukan nilai root serta daun yang dipangkas.</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="mm3"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><ol>
+<li>B (MAX): 4 → v = 4, α = 4; 7 → v = 7, α = 7. Kembali 7. Di A (MIN): v = 7, β = 7.</li>
+<li>C (MAX) menerima α = −∞, β = 7: 2 → v = 2, α = 2; 9 → v = 9. v ≥ β, tetapi 9 sudah anak terakhir sehingga tidak ada yang dipangkas. Kembali 9. Di A: v = min(7, 9) = 7.</li>
+<li>D (MAX) menerima α = −∞, β = 7: 8 → v = 8. <b>v = 8 ≥ β = 7 → prune</b>, daun 1 dipangkas. Kembali 8. Di A: v tetap 7.</li></ol>
+<p>Nilai root = <b>7</b>, MIN memilih B. Daun dipangkas: 1.</p>
+<p class="tip">Di node MAX, pangkas jika v ≥ β. Di node MIN, pangkas jika v ≤ α.</p></div></details>
+</article>
+<article class="card qz" data-t="minimax" id="soal-8">
+<header><span class="qn">Soal 8</span><span class="qt t-minimax">Minimax & α-β</span><span class="qj">Teori + kasus</span></header>
+<h3>Urutan anak dan kompleksitas</h3>
+<div class="qs"><ol type="a"><li>Mengapa alpha-beta pruning tidak mengubah hasil minimax?</li>
+<li>Sebutkan kompleksitas waktu minimax dan alpha-beta (urutan terbaik, acak, terburuk).</li>
+<li>Pada soal "Alpha-beta 2 level" di atas, ubah urutan anak dan daun agar pemangkasan sebanyak mungkin. Berapa daun yang dipangkas?</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="mm4"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba urutan terbaik</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> Cabang hanya dipangkas jika sudah pasti tidak memengaruhi keputusan di atasnya: MIN di bawah MAX sudah bernilai ≤ α (MAX sudah punya pilihan yang lebih baik), atau MAX di bawah MIN sudah ≥ β. Nilai apa pun di cabang itu tidak bisa mengubah max/min di leluhurnya.</p>
+<p><b>b)</b> Minimax O(b<sup>m</sup>). Alpha-beta: urutan terbaik O(b<sup>m/2</sup>) (bisa mencari 2× lebih dalam), acak ≈ O(b<sup>3m/4</sup>), terburuk O(b<sup>m</sup>).</p>
+<p><b>c)</b> Taruh anak terbaik untuk MAX di depan (D = 4), lalu di setiap MIN taruh daun terkecil di depan: <span class="mono">D: 4, 5, 10 | B: 3, 6, 9 | C: 2, 8, 7</span>. D dievaluasi penuh → α = 4. B: daun 3 ≤ α → pangkas 6 dan 9. C: daun 2 ≤ α → pangkas 8 dan 7. Daun dipangkas <b>4</b> (sebelumnya 1), nilai root tetap 4.</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-9">
+<header><span class="qn">Soal 9</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Studi kasus</span></header>
+<h3>Entailment dengan tabel kebenaran</h3>
+<div class="qs"><p>KB = { P ⇒ Q, Q ⇒ R, P }. Dengan model checking (tabel kebenaran), tunjukkan apakah KB ⊨ R. Lalu tunjukkan hasil yang sama dengan aturan inferensi.</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="lg1"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>Ada 2³ = 8 model. KB benar jika ketiga kalimat benar.</p><table class="lt"><tr><th>P</th><th>Q</th><th>R</th><th>P⇒Q</th><th>Q⇒R</th><th>KB</th><th>R</th></tr><tr><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td><b>T</b></td><td><b>T</b></td></tr><tr><td>T</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr><tr><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td></tr><tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr><tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td></tr><tr><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr><tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td></tr><tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td></tr></table><p>Hanya model 1 yang membuat KB benar, dan di model itu R benar. Jadi <b>KB ⊨ R</b>.</p>
+<p>Inferensi: P dan P ⇒ Q → Q (Modus Ponens); Q dan Q ⇒ R → R (Modus Ponens). Jadi KB ⊢ R.</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-10">
+<header><span class="qn">Soal 10</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Studi kasus</span></header>
+<h3>Forward chaining</h3>
+<div class="qs"><p>KB berisi Horn clause:</p><p class="mono">A ∧ B ⇒ C, &nbsp; C ⇒ D, &nbsp; B ⇒ E, &nbsp; D ∧ E ⇒ F, &nbsp; A ⇒ G, &nbsp; G ∧ F ⇒ H</p><p>Fakta: A, B. Buktikan H dengan forward chaining. Tulis count setiap rule dan isi agenda di setiap langkah.</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="lg2"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>count awal = jumlah premis: [A∧B⇒C] = 2, [C⇒D] = 1, [B⇒E] = 1, [D∧E⇒F] = 2, [A⇒G] = 1, [G∧F⇒H] = 2. Agenda = [A, B].</p><table class="lt"><tr><th>Proses</th><th>Perubahan count</th><th>Masuk agenda</th><th>Agenda setelahnya</th></tr><tr><td>A</td><td>A∧B⇒C = 1; A⇒G = 0</td><td>G</td><td>[B, G]</td></tr><tr><td>B</td><td>A∧B⇒C = 0; B⇒E = 0</td><td>C, E</td><td>[G, C, E]</td></tr><tr><td>G</td><td>G∧F⇒H = 1</td><td>—</td><td>[C, E]</td></tr><tr><td>C</td><td>C⇒D = 0</td><td>D</td><td>[E, D]</td></tr><tr><td>E</td><td>D∧E⇒F = 1</td><td>—</td><td>[D]</td></tr><tr><td>D</td><td>D∧E⇒F = 0</td><td>F</td><td>[F]</td></tr><tr><td>F</td><td>G∧F⇒H = 0</td><td>H</td><td>[H]</td></tr><tr><td>H</td><td>H = query</td><td>—</td><td>selesai</td></tr></table><p>H terbukti, jadi <b>KB ⊨ H</b>.</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-11">
+<header><span class="qn">Soal 11</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Studi kasus</span></header>
+<h3>Terjemah FOL dan CNF (skolemisasi)</h3>
+<div class="qs"><p>Terjemahkan kalimat <i>"Setiap mahasiswa memiliki dosen wali"</i> ke FOL, lalu ubah ke CNF dengan 8 langkah. Gunakan predikat Mhs(x), Dosen(y), Wali(y, x).</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="lg3"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>FOL: <span class="mono">∀x Mhs(x) ⇒ ∃y (Dosen(y) ∧ Wali(y, x))</span></p><ol>
+<li>Hapus ⇔: tidak ada.</li>
+<li>Hapus ⇒: ∀x ¬Mhs(x) ∨ ∃y (Dosen(y) ∧ Wali(y, x)).</li>
+<li>Dorong ¬ ke dalam: sudah di depan atom.</li>
+<li>Standardisasi variabel: x dan y sudah unik.</li>
+<li>Skolemisasi: ∃y berada di dalam ∀x, jadi y diganti <b>fungsi Skolem F(x)</b>: ∀x ¬Mhs(x) ∨ (Dosen(F(x)) ∧ Wali(F(x), x)).</li>
+<li>Hapus ∀: ¬Mhs(x) ∨ (Dosen(F(x)) ∧ Wali(F(x), x)).</li>
+<li>Distribusi ∨ atas ∧: (¬Mhs(x) ∨ Dosen(F(x))) ∧ (¬Mhs(x) ∨ Wali(F(x), x)).</li>
+<li>Pecah: C1 = ¬Mhs(x) ∨ Dosen(F(x)); C2 = ¬Mhs(x) ∨ Wali(F(x), x).</li></ol>
+<p class="tip">Jangan pakai konstanta Skolem (misalnya A) di sini. Itu berarti semua mahasiswa punya dosen wali yang sama.</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-12">
+<header><span class="qn">Soal 12</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Studi kasus</span></header>
+<h3>Resolusi refutasi FOL</h3>
+<div class="qs"><p>Diketahui: (1) Semua kucing adalah hewan. (2) Setiap hewan yang lapar akan makan. (3) Oyen adalah kucing dan Oyen sedang lapar.</p>
+<ol type="a"><li>Terjemahkan ke FOL.</li><li>Ubah ke CNF dan tambahkan negasi query.</li><li>Buktikan dengan resolusi bahwa <b>Oyen makan</b>. Gunakan format Ci + Cj, θ = {…} → klausa baru.</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="lg4"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> ∀x Kucing(x) ⇒ Hewan(x); ∀x Hewan(x) ∧ Lapar(x) ⇒ Makan(x); Kucing(Oyen) ∧ Lapar(Oyen). Query: Makan(Oyen).</p>
+<p><b>b)</b> C1: ¬Kucing(x) ∨ Hewan(x). C2: ¬Hewan(x) ∨ ¬Lapar(x) ∨ Makan(x). C3: Kucing(Oyen). C4: Lapar(Oyen). C5 (negasi query): ¬Makan(Oyen).</p>
+<p><b>c)</b></p><ol>
+<li>C5 + C2, θ = {x/Oyen} → R1: ¬Hewan(Oyen) ∨ ¬Lapar(Oyen)</li>
+<li>R1 + C4 → R2: ¬Hewan(Oyen)</li>
+<li>R2 + C1, θ = {x/Oyen} → R3: ¬Kucing(Oyen)</li>
+<li>R3 + C3 → <b>□</b> (klausa kosong)</li></ol>
+<p>Kontradiksi, jadi KB ⊨ Makan(Oyen).</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-13">
+<header><span class="qn">Soal 13</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Studi kasus</span></header>
+<h3>Unifikasi</h3>
+<div class="qs"><p>Tentukan MGU (most general unifier) atau jelaskan mengapa gagal:</p><ol type="a">
+<li>UNIFY(Suka(x, Ayah(x)), Suka(Budi, y))</li><li>UNIFY(Suka(x, x), Suka(Budi, Ani))</li><li>UNIFY(Kenal(x, Ibu(x)), Kenal(Ibu(y), y))</li></ol></div>
+<div class="qa"><button type="button" class="pri try" data-k="lg5"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba (a)</button><button type="button" class="pri try" data-k="lg5b"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba (b)</button><button type="button" class="pri try" data-k="lg5c"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba (c)</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> Argumen 1: x dengan Budi → θ = {x/Budi}. Argumen 2: Ayah(x) dengan y → y/Ayah(x) = Ayah(Budi). MGU = <b>{x/Budi, y/Ayah(Budi)}</b>, hasil Suka(Budi, Ayah(Budi)).</p>
+<p><b>b)</b> x/Budi, lalu argumen 2 menjadi Budi dengan Ani: dua konstanta berbeda → <b>gagal</b>.</p>
+<p><b>c)</b> x/Ibu(y), lalu argumen 2 menjadi Ibu(Ibu(y)) dengan y. Variabel y muncul di dalam term yang akan disubstitusikan ke y → <b>gagal karena occurs check</b>.</p></div></details>
+</article>
+<article class="card qz" data-t="logika" id="soal-14">
+<header><span class="qn">Soal 14</span><span class="qt t-logika">Logika PL & FOL</span><span class="qj">Teori</span></header>
+<h3>Konsep logika</h3>
+<div class="qs"><ol type="a"><li>Jelaskan perbedaan logika proposisi (PL) dan FOL, beri contoh kalimat yang sulit dinyatakan dengan PL.</li>
+<li>Apa itu Horn clause? Apakah ¬A ∨ ¬B ∨ C dan A ∨ B termasuk Horn clause?</li>
+<li>Bedakan entailment (⊨) dan inferensi (⊢), serta arti <i>sound</i> dan <i>complete</i>.</li></ol></div>
+<div class="qa"></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> PL memandang dunia sebagai fakta yang bernilai benar/salah. FOL memandang dunia sebagai objek, relasi, dan fungsi, dengan kuantor ∀ dan ∃. "Semua mahasiswa ITS rajin" di PL butuh satu simbol per mahasiswa; di FOL cukup ∀x MhsITS(x) ⇒ Rajin(x).</p>
+<p><b>b)</b> Horn clause adalah disjungsi literal dengan <b>paling banyak satu literal positif</b>. ¬A ∨ ¬B ∨ C (= A ∧ B ⇒ C) adalah Horn clause. A ∨ B punya dua literal positif, jadi bukan.</p>
+<p><b>c)</b> KB ⊨ α: α benar di setiap model yang membuat KB benar (semantik). KB ⊢ α: α bisa diturunkan dengan aturan inferensi (sintaksis). <b>Sound</b>: semua yang diturunkan memang di-entail. <b>Complete</b>: semua yang di-entail bisa diturunkan. Resolusi sound dan refutation-complete.</p></div></details>
+</article>
+<article class="card qz" data-t="fuzzy" id="soal-15">
+<header><span class="qn">Soal 15</span><span class="qt t-fuzzy">Fuzzy Logic</span><span class="qj">Studi kasus</span></header>
+<h3>Mamdani mesin cuci (pakaian 70, kotor 45)</h3>
+<div class="qs"><p>Mesin cuci menentukan putaran (rpm) dari banyak pakaian dan tingkat kekotoran, dengan fungsi keanggotaan seperti Soal 4 PPT:</p><p class="mono">pakaian: sedikit = turun 40–80, banyak = naik 40–80<br>kekotoran: rendah = turun 40–50, sedang = segitiga (40, 50, 60), tinggi = naik 50–60</p><p>Output: lambat = turun 500–1200, cepat = naik 500–1200. Rule:</p><p class="mono">R1 sedikit ∧ rendah · R2 sedikit ∧ sedang · R3 sedikit ∧ tinggi · R4 banyak ∧ rendah · R5 banyak ∧ sedang · R6 banyak ∧ tinggi</p><p>Konsekuen: R1, R2, R4 → lambat; R3, R5, R6 → cepat. Untuk pakaian = <b>70</b> dan kekotoran = <b>45</b>, hitung putaran dengan Mamdani dan defuzzifikasi centroid (integral dari 0 sampai 1200, seperti PPT).</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="fz1"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>Fuzzifikasi: μsedikit(70) = (80 − 70)/40 = 0,25; μbanyak(70) = (70 − 40)/40 = 0,75; μrendah(45) = (50 − 45)/10 = 0,5; μsedang(45) = (45 − 40)/10 = 0,5; μtinggi(45) = 0.</p>
+<p>α-predikat (AND = min): R1 = min(0,25; 0,5) = 0,25; R2 = 0,25; R3 = 0; R4 = min(0,75; 0,5) = 0,5; R5 = 0,5; R6 = 0.</p><p>Agregasi (MAX per himpunan output): lambat = max(0,25; 0,25; 0,5) = <b>0,5</b>; cepat = max(0; 0,5; 0) = <b>0,5</b>.</p>
+<p>Titik potong: lambat (1200 − z)/700 = 0,5 → t<sub>1</sub> = 850; cepat (z − 500)/700 = 0,5 → t<sub>2</sub> = 850. Kedua potongan setinggi 0,5, jadi hasil agregasi rata μ(z) = 0,5 di seluruh 0–1200.</p>
+<p>Centroid: Momen = ∫₀¹²⁰⁰ 0,5·z dz = 0,25 · 1200² = 360.000; Luas = 0,5 · 1200 = 600. z* = 360.000 / 600 = <b>600 rpm</b>.</p>
+<p class="tip">Jika α kedua himpunan sama, daerahnya simetris sehingga centroid berada tepat di tengah domain.</p></div></details>
+</article>
+<article class="card qz" data-t="fuzzy" id="soal-16">
+<header><span class="qn">Soal 16</span><span class="qt t-fuzzy">Fuzzy Logic</span><span class="qj">Studi kasus</span></header>
+<h3>Sugeno orde-1 (pakaian 70, kotor 45)</h3>
+<div class="qs"><p>Fungsi keanggotaan input dan rule sama seperti soal Mamdani di atas, tetapi output tiap rule berupa fungsi (Sugeno orde-1, p = pakaian, k = kekotoran):</p>
+<p class="mono">z1 = 500, z2 = 10k + 100, z3 = 10k + 200, z4 = 5p + 2k, z5 = 5p + 4k + 100, z6 = 5p + 5k + 300</p>
+<p>Hitung putaran untuk pakaian = 70 dan kekotoran = 45.</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="fz2"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>Fuzzifikasi: μsedikit(70) = (80 − 70)/40 = 0,25; μbanyak(70) = (70 − 40)/40 = 0,75; μrendah(45) = (50 − 45)/10 = 0,5; μsedang(45) = (45 − 40)/10 = 0,5; μtinggi(45) = 0.</p>
+<p>α-predikat (AND = min): R1 = min(0,25; 0,5) = 0,25; R2 = 0,25; R3 = 0; R4 = min(0,75; 0,5) = 0,5; R5 = 0,5; R6 = 0.</p><p>Nilai z: z1 = 500; z2 = 550; z3 = 650; z4 = 440; z5 = 630; z6 = 875.</p>
+<p>Weighted average: z* = Σα·z / Σα = (0,25·500 + 0,25·550 + 0·650 + 0,5·440 + 0,5·630 + 0·875) / (0,25 + 0,25 + 0 + 0,5 + 0,5 + 0) = 797,5 / 1,5 = <b>531,67 rpm</b>.</p></div></details>
+</article>
+<article class="card qz" data-t="fuzzy" id="soal-17">
+<header><span class="qn">Soal 17</span><span class="qt t-fuzzy">Fuzzy Logic</span><span class="qj">Studi kasus</span></header>
+<h3>Tsukamoto produksi barang</h3>
+<div class="qs"><p>Permintaan: turun = turun 1000–5000, naik = naik 1000–5000. Persediaan: sedikit = turun 100–600, banyak = naik 100–600. Produksi: berkurang = turun 2000–7000, bertambah = naik 2000–7000.</p>
+<p class="mono">R1 turun ∧ banyak → berkurang · R2 turun ∧ sedikit → berkurang · R3 naik ∧ banyak → bertambah · R4 naik ∧ sedikit → bertambah</p>
+<p>Dengan metode Tsukamoto, berapa produksi jika permintaan = <b>3000</b> dan persediaan = <b>400</b>?</p></div>
+<div class="qa"><button type="button" class="pri try" data-k="fz3"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>Coba di visualizer</button></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p>Fuzzifikasi: μturun = (5000 − 3000)/4000 = 0,5; μnaik = 0,5; μsedikit = (600 − 400)/500 = 0,4; μbanyak = (400 − 100)/500 = 0,6.</p>
+<p>α dan z dari invers fungsi output (berkurang: z = 7000 − 5000α; bertambah: z = 2000 + 5000α):</p><table class="lt"><tr><th>Rule</th><th>α = min</th><th>z</th></tr><tr><td>R1</td><td>min(0,5; 0,6) = 0,5</td><td>7000 − 2500 = 4500</td></tr><tr><td>R2</td><td>min(0,5; 0,4) = 0,4</td><td>7000 − 2000 = 5000</td></tr><tr><td>R3</td><td>min(0,5; 0,6) = 0,5</td><td>2000 + 2500 = 4500</td></tr><tr><td>R4</td><td>min(0,5; 0,4) = 0,4</td><td>2000 + 2000 = 4000</td></tr></table><p>z* = (0,5·4500 + 0,4·5000 + 0,5·4500 + 0,4·4000) / (0,5 + 0,4 + 0,5 + 0,4) = 8100 / 1,8 = <b>4500</b>.</p></div></details>
+</article>
+<article class="card qz" data-t="fuzzy" id="soal-18">
+<header><span class="qn">Soal 18</span><span class="qt t-fuzzy">Fuzzy Logic</span><span class="qj">Teori</span></header>
+<h3>Konsep fuzzy dan perbandingan metode</h3>
+<div class="qs"><ol type="a"><li>Bedakan himpunan crisp dan fuzzy. Jika μA(x) = 0,7 dan μB(x) = 0,4, hitung A AND B, A OR B, dan NOT A.</li>
+<li>Bandingkan metode Mamdani, Sugeno, dan Tsukamoto (bentuk output dan cara defuzzifikasi).</li>
+<li>Sebutkan tiga metode defuzzifikasi selain centroid.</li></ol></div>
+<div class="qa"></div>
+<details><summary>Lihat pembahasan</summary><div class="qb"><p><b>a)</b> Crisp: anggota (1) atau bukan (0). Fuzzy: derajat keanggotaan μ ∈ [0, 1]. A AND B = min(0,7; 0,4) = <b>0,4</b>; A OR B = max = <b>0,7</b>; NOT A = 1 − 0,7 = <b>0,3</b>.</p><table class="lt"><tr><th></th><th>Mamdani</th><th>Sugeno</th><th>Tsukamoto</th></tr><tr><td>Output rule</td><td>himpunan fuzzy</td><td>konstanta (orde-0) atau fungsi linear (orde-1)</td><td>himpunan fuzzy monoton</td></tr><tr><td>Implikasi</td><td>potong (min) setinggi α</td><td>z langsung dari konstanta/fungsi</td><td>z dari invers μ(z) = α</td></tr><tr><td>Agregasi</td><td>MAX semua daerah</td><td>—</td><td>—</td></tr><tr><td>Defuzzifikasi</td><td>centroid, bisector, MOM, SOM, LOM</td><td>rata-rata terbobot Σαz/Σα</td><td>rata-rata terbobot Σαz/Σα</td></tr><tr><td>Ciri</td><td>intuitif, komputasi berat</td><td>efisien, cocok untuk kontrol</td><td>output selalu crisp per rule</td></tr></table><p><b>c)</b> Bisector, Mean of Maximum (MOM), Smallest of Maximum (SOM), Largest of Maximum (LOM).</p></div></details>
+</article></div>
+</section>
 <footer class="foot"><span class="fb"><span aria-hidden="true"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b5bf7"/><stop offset="1" stop-color="#1677ff"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#fg)"/><path d="M6 24c4.6-7.4 10.6-11 18-11s13.4 3.6 18 11c-4.6 7.4-10.6 11-18 11S10.6 31.400 6 24z" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/><circle cx="24" cy="24" r="6.500" fill="#fff"/><g stroke="#1677ff" stroke-width="1.800" stroke-linecap="round"><path d="M24 24l-2.800-2.200M24 24l3 2.400M24 24l2.400-3.400"/></g><circle cx="21.200" cy="21.800" r="1.700" fill="#1677ff"/><circle cx="27" cy="26.400" r="1.700" fill="#1677ff"/><circle cx="26.400" cy="20.600" r="1.700" fill="#1677ff"/></svg></span>Let Me See: KKA</span><span>© 2026 Simon. All rights reserved.</span></footer>
 </div></div></div>
 <script>
@@ -1105,7 +1326,8 @@ code.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
   else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=code.selectionStart;code.setRangeText(mode==='def'?'  ':'    ',s,code.selectionEnd,'end');gutter();save()}});
 $('#run').onclick=()=>run();
 $$('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab});
-window.addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{if(location.hash==='#latihan')return;setTab(location.hash.slice(1))});
+window.KKA_open=(t,txt,o)=>{mode='def';store.set('kka-mode','def');store.set('kka-'+t,txt);store.set('kka-o-'+t,JSON.stringify(o||{}));if(location.hash==='#'+t)setTab(t);else location.hash=t;setTimeout(()=>{const w=document.querySelector('.wrap');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})},120)};
 document.addEventListener('keydown',e=>{if(e.target===code||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){stop();show(st.i+1)}if(e.key==='ArrowLeft'){stop();show(st.i-1)}});
 setTab(location.hash.slice(1)||'csp');
 }
@@ -1189,7 +1411,10 @@ const INFO={
  logika:{t:'Logika Proposisi & First-Order Logic',d:'Tabel kebenaran, forward chaining, konversi CNF 8 langkah, unifikasi, dan resolusi dengan format Ci + Cj, θ = {…} → klausa baru.',c:['Truth Table','Forward Chaining','CNF','Unifikasi','Resolusi FOL']},
  fuzzy:{t:'Fuzzy Logic',d:'Fuzzifikasi, evaluasi aturan, agregasi, dan defuzzifikasi untuk Mamdani, Sugeno, dan Tsukamoto, lengkap dengan grafik fungsi keanggotaan.',c:['Mamdani','Sugeno','Tsukamoto','Centroid','Soal 4 & 5 PPT']}};
 const NAMES={csp:'CSP',minimax:'Minimax & α-β',logika:'Logika PL & FOL',fuzzy:'Fuzzy Logic'};
-function sync(){const t=INFO[location.hash.slice(1)]?location.hash.slice(1):'csp',I=INFO[t];
+function sync(){const L=location.hash==='#latihan';$('#latihan').hidden=!L;['.inner > .hero','#secLabel','main.wrap'].forEach(q=>{const e=$(q);if(e)e.hidden=L});
+  if(L){$$('.nav a[data-go]').forEach(a=>{if(a.dataset.go==='latihan')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    $('#pageTitle').textContent='Latihan Soal EAS';document.title='Latihan Soal EAS · Let Me See: KKA';closeSide();window.scrollTo(0,0);return}
+  const t=INFO[location.hash.slice(1)]?location.hash.slice(1):'csp',I=INFO[t];
   $$('.nav a[data-go]').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#pageTitle').textContent=NAMES[t];$('#heroTxt').textContent=I.d;
   $('#today').textContent=I.t;
@@ -1343,6 +1568,46 @@ body.fsb{overflow:hidden}
 .pane.right.fsx .viz svg{width:100%!important;height:auto!important;max-width:none!important;max-height:calc(100vh - 320px)}
 .pane.right.fsx .log{max-height:16vh}
 .pane.right.fsx .msg{font-size:18px}
+</style>
+<script>
+(()=>{const LAT={"csp1": ["csp", "# Jadwal ujian: 6 mata kuliah, 3 slot. Dua matkul yang punya mahasiswa sama tidak boleh di slot sama.\nvar KKA PPL SO PWEB DAA TG\ndomain S1 S2 S3\nKKA != PPL\nKKA != SO\nKKA != DAA\nPPL != SO\nPPL != PWEB\nSO != DAA\nSO != TG\nDAA != TG\nPWEB != TG\npos KKA 15 20\npos PPL 50 8\npos SO 50 50\npos PWEB 88 25\npos DAA 15 85\npos TG 85 85", {"alg": "fc", "vo": "mrvdeg", "vl": "urut"}], "csp2": ["csp", "# AC-3: urutan angka\nvar A B C D\ndomain 1 2 3 4\nA < B\nB < C\nC < D\npos A 8 50\npos B 36 20\npos C 64 80\npos D 92 50", {"alg": "ac3"}], "csp3": ["csp", "# X dan W sudah ditentukan. Apakah masih ada solusi?\nvar X Y Z W\ndomain M H B\nX != Y\nX != Z\nW != Y\nW != Z\nY != Z\nX = M\nW = H\npos X 10 50\npos Y 50 15\npos Z 50 85\npos W 90 50", {"alg": "fc", "vo": "urut", "vl": "urut"}], "csp3b": ["csp", "# X dan W sudah ditentukan. Apakah masih ada solusi?\nvar X Y Z W\ndomain M H B\nX != Y\nX != Z\nW != Y\nW != Z\nY != Z\nX = M\nW = H\npos X 10 50\npos Y 50 15\npos Z 50 85\npos W 90 50", {"alg": "mac", "vo": "urut", "vl": "urut"}], "mm1": ["minimax", "# Root MAX, 3 anak MIN, masing-masing 3 daun\n[[6,3,9],[8,2,7],[5,10,4]]", {"alg": "ab", "rt": "max"}], "mm2": ["minimax", "# MAX - MIN - MAX, 8 daun\n[[[3,8],[9,5]],[[2,1],[4,7]]]", {"alg": "ab", "rt": "max"}], "mm3": ["minimax", "# Root MIN, 3 anak MAX, masing-masing 2 daun\n[[4,7],[2,9],[8,1]]", {"alg": "ab", "rt": "min"}], "lg1": ["logika", "P => Q\nQ => R\nP\n? R", {"lm": "tt"}], "lg2": ["logika", "A & B => C\nC => D\nB => E\nD & E => F\nA => G\nG & F => H\nA\nB\n? H", {"lm": "fc"}], "lg3": ["logika", "# \"Setiap mahasiswa memiliki dosen wali\"\nall x. Mhs(x) => (exists y. Dosen(y) & Wali(y, x))", {"lm": "cnf"}], "lg4": ["logika", "all x. Kucing(x) => Hewan(x)\nall x. Hewan(x) & Lapar(x) => Makan(x)\nKucing(Oyen) & Lapar(Oyen)\n? Makan(Oyen)", {"lm": "res"}], "lg5": ["logika", "Suka(x, Ayah(x))\nSuka(Budi, y)", {"lm": "uni"}], "fz1": ["fuzzy", "# Mamdani mesin cuci: pakaian = 70, kotor = 45\ninput pakaian 0 100\n  sedikit down 40 80\n  banyak  up 40 80\ninput kotor 0 100\n  rendah down 40 50\n  sedang  tri 40 50 60\n  tinggi  up 50 60\noutput putaran 0 1200\n  lambat down 500 1200\n  cepat  up 500 1200\nrule IF pakaian IS sedikit AND kotor IS rendah THEN putaran IS lambat\nrule IF pakaian IS sedikit AND kotor IS sedang THEN putaran IS lambat\nrule IF pakaian IS sedikit AND kotor IS tinggi THEN putaran IS cepat\nrule IF pakaian IS banyak AND kotor IS rendah THEN putaran IS lambat\nrule IF pakaian IS banyak AND kotor IS sedang THEN putaran IS cepat\nrule IF pakaian IS banyak AND kotor IS tinggi THEN putaran IS cepat\nnilai pakaian = 70\nnilai kotor = 45", {"fm": "mamdani"}], "fz2": ["fuzzy", "# Sugeno orde-1 mesin cuci: pakaian = 70, kotor = 45\ninput pakaian 0 100\n  sedikit down 40 80\n  banyak  up 40 80\ninput kotor 0 100\n  rendah down 40 50\n  sedang  tri 40 50 60\n  tinggi  up 50 60\noutput putaran 500 1200\n  z1 down 500 1200 = 500\n  z2 down 500 1200 = 10*kotor + 100\n  z3 down 500 1200 = 10*kotor + 200\n  z4 down 500 1200 = 5*pakaian + 2*kotor\n  z5 down 500 1200 = 5*pakaian + 4*kotor + 100\n  z6 down 500 1200 = 5*pakaian + 5*kotor + 300\nrule IF pakaian IS sedikit AND kotor IS rendah THEN putaran IS z1\nrule IF pakaian IS sedikit AND kotor IS sedang THEN putaran IS z2\nrule IF pakaian IS sedikit AND kotor IS tinggi THEN putaran IS z3\nrule IF pakaian IS banyak AND kotor IS rendah THEN putaran IS z4\nrule IF pakaian IS banyak AND kotor IS sedang THEN putaran IS z5\nrule IF pakaian IS banyak AND kotor IS tinggi THEN putaran IS z6\nnilai pakaian = 70\nnilai kotor = 45", {"fm": "sugeno"}], "fz3": ["fuzzy", "# Tsukamoto produksi: permintaan = 3000, persediaan = 400\ninput permintaan 1000 5000\n  turun down 1000 5000\n  naik  up 1000 5000\ninput persediaan 100 600\n  sedikit down 100 600\n  banyak  up 100 600\noutput produksi 2000 7000\n  berkurang down 2000 7000\n  bertambah up 2000 7000\nrule IF permintaan IS turun AND persediaan IS banyak THEN produksi IS berkurang\nrule IF permintaan IS turun AND persediaan IS sedikit THEN produksi IS berkurang\nrule IF permintaan IS naik AND persediaan IS banyak THEN produksi IS bertambah\nrule IF permintaan IS naik AND persediaan IS sedikit THEN produksi IS bertambah\nnilai permintaan = 3000\nnilai persediaan = 400", {"fm": "tsukamoto"}], "mm4": ["minimax", "# Soal 5 dengan urutan anak yang lebih baik\n[[4,5,10],[3,6,9],[2,8,7]]", {"alg": "ab", "rt": "max"}], "lg5b": ["logika", "Suka(x, x)\nSuka(Budi, Ani)", {"lm": "uni"}], "lg5c": ["logika", "Kenal(x, Ibu(x))\nKenal(Ibu(y), y)", {"lm": "uni"}]};const sec=document.getElementById('latihan');
+sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const v=LAT[b.dataset.k];if(v&&window.KKA_open)window.KKA_open(v[0],v[1],v[2]);return}
+  if(b.dataset.f){sec.querySelectorAll('.lf [data-f]').forEach(x=>x.classList.toggle('on',x===b));sec.querySelectorAll('.qz').forEach(c=>c.hidden=!(b.dataset.f==='all'||c.dataset.t===b.dataset.f));return}
+  if(b.id==='lOpen'){const ds=[...sec.querySelectorAll('.qz:not([hidden]) details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);b.textContent=open?'Tutup semua pembahasan':'Buka semua pembahasan'}});
+})();
+</script>
+<style id="latihan-css">
+[hidden]{display:none!important}
+#latihan .hero{margin-bottom:22px}
+#latihan .lf{gap:8px}
+#latihan .lf button{min-height:34px;border-radius:999px;padding:0 14px;font-size:14px;background:var(--panel);font-weight:500}
+#latihan .lf button.on{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent;font-weight:600}
+#latihan .lf .ghost{margin-left:auto}
+.qlist{display:grid;gap:18px}
+.qz{padding:24px 28px}
+.qz header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}
+.qz .qn{font-weight:700}
+.qz .qt,.qz .qj{padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:500}
+.qz .t-csp{background:#e6efff;color:#1d4ed8}.qz .t-minimax{background:#fde7f0;color:#be185d}.qz .t-logika{background:#e6f6ee;color:#15803d}.qz .t-fuzzy{background:#fff1e0;color:#b45309}
+html[data-theme=dark] .qz .t-csp,html[data-theme=dark] .qz .t-minimax,html[data-theme=dark] .qz .t-logika,html[data-theme=dark] .qz .t-fuzzy{background:var(--soft)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .qz .t-csp,html:not([data-theme=light]) .qz .t-minimax,html:not([data-theme=light]) .qz .t-logika,html:not([data-theme=light]) .qz .t-fuzzy{background:var(--soft)}}
+.qz h3{font-size:19px;margin:0 0 10px}
+.qz p,.qz li{max-width:88ch}
+.qz .qs ol,.qz .qb ol{padding-left:22px}
+.qz .mono{font:14px/1.6 "JetBrains Mono",monospace;background:var(--soft);padding:8px 12px;border-radius:10px;overflow-x:auto}
+.qz .qa{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.qz .try{display:inline-flex;align-items:center;gap:6px}
+.qz .try svg{width:14px;height:14px;fill:currentColor}
+.qz details{border-top:1px solid var(--line);padding-top:10px}
+.qz summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px;display:flex;align-items:center}
+.qz .qb{padding-top:6px}
+.lt{border-collapse:collapse;margin:8px 0 12px;font-size:14px;display:block;overflow-x:auto}
+.lt th,.lt td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.lt th{background:var(--soft);font-weight:600}
+.qz .tip{border-left:4px solid var(--acc);background:var(--soft);padding:8px 12px;border-radius:8px}
+@media(max-width:900px){.qz{padding:18px}#latihan .lf .ghost{margin-left:0}}
+@media print{.side,.head,.foot,.qa,#latihan .lf{display:none!important}.qz details{display:block}.app{display:block}}
 </style>
 </body>
 </html>

@@ -162,6 +162,7 @@ table.t td.l{text-align:left}
       <input type="range" id="rng" min="0" max="0" value="0" aria-label="Posisi langkah">
       <select id="spd" aria-label="Kecepatan"><option value="1100">Lambat</option><option value="600" selected>Sedang</option><option value="220">Cepat</option></select>
       <span id="cnt">0/0</span>
+      <button id="bFull" type="button" class="fsbtn" aria-pressed="false"></button>
     </div>
     <div id="msg" class="msg" aria-live="polite"></div>
     <div id="extra"></div>
@@ -1197,7 +1198,21 @@ function sync(){const t=INFO[location.hash.slice(1)]?location.hash.slice(1):'csp
 // sidebar mobile
 const side=$('#side'),scrim=$('#scrim');function closeSide(){side.classList.remove('open');scrim.classList.remove('open')}
 window.addEventListener('hashchange',sync);sync();
-$('#menuBtn').onclick=()=>{side.classList.add('open');scrim.classList.add('open')};scrim.onclick=closeSide;
+const app=$('.app'),mb=$('#menuBtn'),mob=()=>matchMedia('(max-width:900px)').matches;
+let sbHide=ST.get('kka-side')==='0';
+function sbApply(){app.classList.toggle('nosb',sbHide);if(!mob()){mb.setAttribute('aria-expanded',!sbHide);mb.setAttribute('aria-label',sbHide?'Buka sidebar':'Tutup sidebar');mb.title=sbHide?'Buka sidebar':'Tutup sidebar'}else{mb.setAttribute('aria-label','Buka menu');mb.title='Menu';mb.removeAttribute('aria-expanded')}}
+mb.onclick=()=>{if(mob()){side.classList.add('open');scrim.classList.add('open')}else{sbHide=!sbHide;ST.set('kka-side',sbHide?'0':'1');sbApply()}};
+matchMedia('(max-width:900px)').addEventListener('change',sbApply);sbApply();scrim.onclick=closeSide;
+// layar penuh untuk panel grafik
+const pr=$('.pane.right'),bF=$('#bFull');
+const IC={on:'<svg viewBox="0 0 24 24" width="20" height="20" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',off:'<svg viewBox="0 0 24 24" width="20" height="20" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'};
+function fsSet(on){pr.classList.toggle('fsx',on);document.body.classList.toggle('fsb',on);bF.innerHTML=on?IC.off:IC.on;bF.setAttribute('aria-pressed',on);const t=on?'Keluar layar penuh (Esc)':'Layar penuh (F)';bF.title=t;bF.setAttribute('aria-label',t)}
+async function fsToggle(){const on=!pr.classList.contains('fsx');fsSet(on);
+  try{if(on){if(pr.requestFullscreen)await pr.requestFullscreen()}else if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
+bF.onclick=fsToggle;fsSet(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pr.classList.contains('fsx'))fsSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pr.classList.contains('fsx')&&!document.fullscreenElement)fsSet(false);
+  if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))&&!e.target.isContentEditable)fsToggle()});
 // tema
 const TH=['auto','light','dark'],TL={auto:'Otomatis',light:'Terang',dark:'Gelap'};let th=ST.get('kka-theme')||'auto';
 function applyTh(){if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=th;$('#themeVal').textContent=TL[th]}
@@ -1313,5 +1328,21 @@ const bp=$('#bPlay');new MutationObserver(()=>bp.classList.toggle('playing',bp.t
 .foot{margin:44px 4px 0;padding:22px 0 8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:var(--mute);font-size:13.5px}
 .foot .fb{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600}.foot .fb svg{width:26px;height:26px;display:block}
 .foot a{color:var(--brand);text-decoration:none;font-weight:500}.foot a:hover{text-decoration:underline}
-</style></body>
+</style><style id="layout">
+.menu-btn{display:grid;place-items:center;width:44px;padding:0}
+.fsbtn{display:grid;place-items:center;width:44px;padding:0;margin-left:auto}
+.fsbtn svg{pointer-events:none}
+@media(min-width:901px){
+  .app{transition:grid-template-columns .28s var(--ease,ease)}
+  .app.nosb{grid-template-columns:0 minmax(0,1fr)}
+  .app.nosb .side{visibility:hidden;overflow:hidden;padding-left:0;padding-right:0;border-right-width:0;transition:visibility 0s .28s}
+}
+body.fsb{overflow:hidden}
+.pane.right.fsx{position:fixed;inset:0;z-index:200;margin:0;border-radius:0;border:0;box-shadow:none;transform:none!important;overflow:auto;background:var(--panel);padding:18px clamp(16px,3vw,40px)}
+.pane.right.fsx .viz{flex:1 1 auto;min-height:50vh;display:flex;flex-direction:column;justify-content:center}
+.pane.right.fsx .viz svg{width:100%!important;height:auto!important;max-width:none!important;max-height:calc(100vh - 320px)}
+.pane.right.fsx .log{max-height:16vh}
+.pane.right.fsx .msg{font-size:18px}
+</style>
+</body>
 </html>

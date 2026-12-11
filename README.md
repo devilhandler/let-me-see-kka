@@ -1,4 +1,4 @@
-# Lab Visual KKA
+# Let Me See: KKA
 
 Visualisasi interaktif untuk EAS Konsep Kecerdasan Artifisial: CSP, Minimax dan Alpha-Beta, Logika PL dan FOL, Fuzzy (Mamdani, Sugeno, Tsukamoto).
 
@@ -15,3 +15,5 @@ Mode Python memuat Pyodide dari CDN jsDelivr (sekitar 10 MB, hanya saat pertama 
 
 ## Deploy ke Vercel
 Import repo ini di Vercel, Framework Preset: **Other**, tanpa build command, output directory dibiarkan kosong (root). Situs ini statis.
+
+© 2026 Simon. All rights reserved.

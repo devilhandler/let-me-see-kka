@@ -1,0 +1,1 @@
+vizLab("logika", "logika");

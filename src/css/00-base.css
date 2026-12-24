@@ -1,0 +1,67 @@
+/* Fon dibundel, jadi tampilan sama saat luring */
+@font-face{font-family:Sans;src:url(font:sans.woff2) format("woff2");font-weight:1 1000;font-display:block}
+@font-face{font-family:Code;src:url(font:code.woff2) format("woff2");font-weight:300 800;font-display:swap}
+
+:root{
+  --bg:var(--md-sys-color-surface);--c0:var(--md-sys-color-surface-container-lowest);--c1:var(--md-sys-color-surface-container-low);--c2:var(--md-sys-color-surface-container);--c3:var(--md-sys-color-surface-container-high);--c4:var(--md-sys-color-surface-container-highest);
+  --on:var(--md-sys-color-on-surface);--on2:var(--md-sys-color-on-surface-variant);--line:var(--md-sys-color-outline);--line2:var(--md-sys-color-outline-variant);
+  --p:var(--md-sys-color-primary);--onp:var(--md-sys-color-on-primary);--pc:var(--md-sys-color-primary-container);--onpc:var(--md-sys-color-on-primary-container);
+  --s:var(--md-sys-color-secondary);--sc:var(--md-sys-color-secondary-container);--onsc:var(--md-sys-color-on-secondary-container);
+  --ok:var(--md-sys-color-success);--onok:var(--md-sys-color-on-success);--okc:var(--md-sys-color-success-container);--onokc:var(--md-sys-color-on-success-container);
+  --no:var(--md-sys-color-error);--onno:var(--md-sys-color-on-error);
+  --well:var(--c2);--r-xs:4px;--r-s:8px;--r-m:12px;--r-l:16px;--r-li:20px;--r-xl:28px;--r-xli:32px;--r-xxl:48px;--full:999px;
+  --gut:16px;--nav-h:80px;--safe:env(safe-area-inset-bottom,0px);
+  color-scheme:dark
+}
+:root[data-mode=light]{color-scheme:light}
+@media(min-width:600px){:root{--gut:24px}}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+@media(hover:hover) and (pointer:fine){html{scrollbar-color:var(--sc) transparent}}
+@media(pointer:coarse){#player,#player *,dialog *{scrollbar-width:none}}      /* Android menampilkan batang gulir tetap di tepi kanan */
+body{margin:0;color:var(--on);background:var(--bg);font:500 1rem/1.5 Sans,"Google Sans Flex",Roboto,system-ui,sans-serif;font-variation-settings:"ROND" 60;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+b,strong{font-weight:700}
+button,input,select,textarea{font:inherit;font-variation-settings:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default}
+a{color:inherit;text-decoration:none}
+.i{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+:focus{outline:0}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+main:focus-visible,.p-main:focus-visible{outline:0}
+.skip{position:fixed;left:12px;top:-80px;z-index:99;background:var(--p);color:var(--onp);padding:12px 20px;border-radius:var(--full)}.skip:focus{top:12px}
+::selection{background:var(--p);color:var(--onp)}
+.grow{flex:1}
+
+/* tulisan: judul besar tebal, keterangan redup */
+h1{font-size:1.5rem;line-height:2rem;font-weight:700}
+h1.big{font-size:2.25rem;line-height:2.625rem;font-weight:750;text-wrap:balance;overflow-wrap:anywhere}
+@media(min-width:840px){h1.big{font-size:2.8125rem;line-height:3.125rem}}
+.lbl{font-size:.875rem;line-height:1.25rem;font-weight:700;color:var(--p);margin:24px 4px 8px}
+.empty{color:var(--on2);max-width:46ch;padding:8px 4px;text-wrap:pretty}
+.count{color:var(--on2);font-size:.875rem;padding:0 4px}
+.lead{color:var(--on2);margin:8px 0 20px;max-width:60ch}
+.two{display:flex;flex-direction:column;min-width:0;flex:1}
+.two>b{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.two>span{color:var(--on2);font-size:.875rem;line-height:1.25rem}
+.clip{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* isi soal & pembahasan */
+.rich{min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.rich>:first-child{margin-top:0}.rich>:last-child{margin-bottom:0}
+.rich p,.rich ul,.rich ol,.rich pre,.rich blockquote,.rich .tbl,.rich h3,.rich h4{margin:.7em 0}
+.rich ul,.rich ol{padding-left:1.35em}.rich li{margin:.25em 0}.rich li::marker{color:var(--p);font-weight:700}
+.rich a{color:var(--p);text-decoration:underline;text-underline-offset:3px}
+.rich img{max-width:100%;height:auto;border-radius:var(--r-l)}
+.rich small{display:block;font-size:.8125rem;font-weight:600;opacity:.9;margin-top:2px}
+code,kbd,pre,.log{font-family:Code,ui-monospace,Consolas,monospace;font-variation-settings:normal}
+.rich :not(pre)>code{background:color-mix(in srgb,currentColor 13%,transparent);padding:.1em .38em;border-radius:6px;font-size:.92em}
+.rich pre{background:var(--well);color:var(--on);padding:16px;border-radius:var(--r-l);overflow:auto;font-size:.875rem;line-height:1.6;tab-size:4}
+.rich blockquote{margin-left:0;margin-right:0;padding:12px 16px;border-radius:var(--r-l);background:var(--sc);color:var(--onsc)}
+.tbl{overflow-wrap:normal;overflow-x:auto;border-radius:var(--r-l);background:var(--well)}
+.tbl table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:1.45}
+.tbl th,.tbl td{padding:10px 14px;text-align:left;vertical-align:top}
+.tbl th{color:var(--p);font-weight:700}.tbl tr+tr td,.tbl thead+tbody td{border-top:1px solid var(--line2)}

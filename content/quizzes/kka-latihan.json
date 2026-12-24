@@ -1,0 +1,471 @@
+{
+ "id": "kka-latihan",
+ "order": 50,
+ "group": "eas",
+ "title": "Latihan Soal EAS (KKA)",
+ "subtitle": "28 soal mirip EAS: kebanyakan studi kasus (sekitar 80%) dan sisanya teori. Kerjakan dulu di kertas, lalu buka pembahasan. Tombol Coba di visualizer membuka soal itu di editor supaya langkahnya bisa diputar. Ingat: nilai EAS diberikan per langkah, jadi tulis langkahnya, bukan hanya jawaban akhir.",
+ "nav": "Latihan Soal EAS",
+ "navSub": "28 studi kasus",
+ "sections": [
+  {
+   "from": 1,
+   "title": "CSP"
+  },
+  {
+   "from": 5,
+   "title": "Minimax & α-β"
+  },
+  {
+   "from": 9,
+   "title": "Logika PL & FOL"
+  },
+  {
+   "from": 15,
+   "title": "Fuzzy Logic"
+  },
+  {
+   "from": 24,
+   "title": "CSP"
+  }
+ ],
+ "questions": [
+  {
+   "type": "essay",
+   "title": "Penjadwalan ujian (BT + FC, MRV + Degree)",
+   "q": {
+    "html": "<p>Enam mata kuliah akan dijadwalkan ke tiga slot ujian: <b>S1, S2, S3</b>. Pasangan berikut memiliki mahasiswa yang sama sehingga <b>tidak boleh</b> berada di slot yang sama:</p>\n<p class=\"mono\">KKA–PPL, KKA–SO, KKA–DAA, PPL–SO, PPL–PWEB, SO–DAA, SO–TG, DAA–TG, PWEB–TG</p>\n<ol type=\"a\"><li>Modelkan sebagai CSP (X, D, C) dan gambar constraint graph-nya.</li>\n<li>Selesaikan dengan <b>Backtracking + Forward Checking</b>. Pilih variabel dengan <b>MRV</b>; jika seri gunakan <b>Degree</b>; jika masih seri gunakan urutan KKA, PPL, SO, PWEB, DAA, TG. Nilai dicoba berurutan S1, S2, S3. Tuliskan domain setiap variabel di setiap langkah.</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> X = {KKA, PPL, SO, PWEB, DAA, TG}; D<sub>i</sub> = {S1, S2, S3}; C = 9 constraint biner ≠ sesuai daftar. Degree awal: SO = 4; KKA, PPL, DAA, TG = 3; PWEB = 2.</p>\n<p><b>b)</b> Domain setelah setiap assignment (angka = slot; <b>tebal</b> = sudah di-assign):</p><table class=\"lt\"><tr><th>Langkah</th><th>KKA</th><th>PPL</th><th>SO</th><th>PWEB</th><th>DAA</th><th>TG</th></tr><tr><td>Awal</td><td>123</td><td>123</td><td>123</td><td>123</td><td>123</td><td>123</td></tr><tr><td>1. SO = S1 (MRV seri, Degree SO = 4)</td><td>23</td><td>23</td><td><b>1</b></td><td>123</td><td>23</td><td>23</td></tr><tr><td>2. KKA = S2 (MRV & Degree seri → urutan)</td><td><b>2</b></td><td>3</td><td><b>1</b></td><td>123</td><td>3</td><td>23</td></tr><tr><td>3. PPL = S3 (MRV: PPL dan DAA sisa 1 → urutan)</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>12</td><td>3</td><td>23</td></tr><tr><td>4. DAA = S3</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>12</td><td><b>3</b></td><td>2</td></tr><tr><td>5. TG = S2</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td>1</td><td><b>3</b></td><td><b>2</b></td></tr><tr><td>6. PWEB = S1</td><td><b>2</b></td><td><b>3</b></td><td><b>1</b></td><td><b>1</b></td><td><b>3</b></td><td><b>2</b></td></tr></table><p><b>Solusi:</b> S1 = {SO, PWEB}, S2 = {KKA, TG}, S3 = {PPL, DAA}. Tanpa backtrack.</p>\n<p class=\"tip\">Degree dihitung terhadap variabel yang <i>belum</i> di-assign. Pada langkah 2, KKA, PPL, DAA, dan TG masing-masing tinggal punya 2 tetangga yang belum di-assign, jadi tetap seri.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "csp1"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Arc consistency (AC-3)",
+   "q": {
+    "html": "<p>Variabel A, B, C, D dengan domain {1, 2, 3, 4} dan constraint <span class=\"mono\">A &lt; B, B &lt; C, C &lt; D</span>.</p>\n<ol type=\"a\"><li>Jalankan AC-3 dengan antrian awal A→B, B→A, B→C, C→B, C→D, D→C. Tulis setiap revisi yang menghapus nilai dan arc yang dimasukkan kembali ke antrian.</li>\n<li>Apakah masih perlu backtracking setelah AC-3?</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>REVISE(X<sub>i</sub>, X<sub>j</sub>) menghapus nilai x dari D(X<sub>i</sub>) yang tidak punya pasangan y di D(X<sub>j</sub>). Jika D(X<sub>i</sub>) berubah, arc X<sub>k</sub>→X<sub>i</sub> (k ≠ j) dimasukkan lagi.</p><table class=\"lt\"><tr><th>Arc</th><th>Dihapus</th><th>Domain baru</th><th>Masuk antrian lagi</th></tr><tr><td>A→B</td><td>4</td><td>A = {1,2,3}</td><td>—</td></tr><tr><td>B→A</td><td>1</td><td>B = {2,3,4}</td><td>C→B</td></tr><tr><td>B→C</td><td>4</td><td>B = {2,3}</td><td>A→B</td></tr><tr><td>C→B</td><td>1, 2</td><td>C = {3,4}</td><td>D→C</td></tr><tr><td>C→D</td><td>4</td><td>C = {3}</td><td>B→C</td></tr><tr><td>D→C</td><td>1, 2, 3</td><td>D = {4}</td><td>—</td></tr><tr><td>A→B</td><td>3</td><td>A = {1,2}</td><td>—</td></tr><tr><td>B→C</td><td>3</td><td>B = {2}</td><td>A→B</td></tr><tr><td>A→B</td><td>2</td><td>A = {1}</td><td>—</td></tr></table><p>Arc lain yang diproses tidak menghapus apa pun.</p>\n<p><b>b)</b> Hasil akhir A = {1}, B = {2}, C = {3}, D = {4}. Semua domain tunggal, jadi AC-3 saja sudah menghasilkan solusi tanpa backtracking.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "csp2"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Forward Checking vs AC-3",
+   "q": {
+    "html": "<p>Variabel X, Y, Z, W dengan domain {M, H, B}. Constraint: <span class=\"mono\">X ≠ Y, X ≠ Z, W ≠ Y, W ≠ Z, Y ≠ Z</span>, serta constraint unary <span class=\"mono\">X = M</span> dan <span class=\"mono\">W = H</span>.</p>\n<ol type=\"a\"><li>Jalankan Backtracking + Forward Checking dengan urutan variabel X, Y, Z, W dan nilai M, H, B.</li>\n<li>Jalankan AC-3 sebelum assignment pertama (MAC).</li>\n<li>Jelaskan mengapa AC-3 mendeteksi kegagalan lebih awal.</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>Node consistency dulu: D(X) = {M}, D(W) = {H}.</p>\n<p><b>a) BT + FC</b></p><ol>\n<li>X = M → FC: D(Y) = {H, B}, D(Z) = {H, B}.</li>\n<li>Y = H → FC hapus H dari D(W) → D(W) = {} → gagal, coba nilai lain.</li>\n<li>Y = B → FC: D(Z) = {H}.</li>\n<li>Z = H → FC hapus H dari D(W) → D(W) = {} → gagal. Z tidak punya nilai lain → backtrack ke Y, lalu ke X.</li></ol>\n<p>Kesimpulan: <b>tidak ada solusi</b> (4 assignment, 4 backtrack).</p>\n<p><b>b) AC-3 awal</b>: Y→X hapus M, Y→W hapus H → D(Y) = {B}. Z→X hapus M, Z→W hapus H → D(Z) = {B}. Z→Y hapus B → <b>D(Z) kosong</b> → gagal tanpa satu pun assignment.</p>\n<p><b>c)</b> FC hanya memeriksa arc dari variabel yang baru di-assign ke tetangganya. AC-3 memeriksa <i>semua</i> arc, termasuk antar-variabel yang belum di-assign (Y–Z), sehingga konflik \"Y dan Z sama-sama hanya bisa B\" langsung ketahuan.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "csp3"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Konsep dan heuristik CSP",
+   "q": {
+    "html": "<ol type=\"a\"><li>Jelaskan komponen CSP serta beri contoh constraint unary, binary, dan global.</li>\n<li>Jelaskan MRV, Degree, dan LCV. Mana yang memilih <i>variabel</i> dan mana yang memilih <i>nilai</i>?</li>\n<li>Mengapa kompleksitas AC-3 adalah O(c·d³)?</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Teori",
+   "model": {
+    "html": "<p><b>a)</b> CSP = (X, D, C): X himpunan variabel, D domain tiap variabel, C constraint yang membatasi kombinasi nilai. Unary: <span class=\"mono\">SA ≠ hijau</span>. Binary: <span class=\"mono\">SA ≠ WA</span>. Global: <span class=\"mono\">AllDiff(A, B, C)</span> (melibatkan banyak variabel sekaligus).</p>\n<p><b>b)</b> <b>MRV</b> (Minimum Remaining Values): pilih variabel dengan nilai legal paling sedikit, \"fail-first\". <b>Degree</b>: pemutus seri MRV, pilih variabel dengan constraint terbanyak ke variabel yang belum di-assign. <b>LCV</b> (Least Constraining Value): pilih nilai yang paling sedikit menghapus pilihan tetangga, \"fail-last\". MRV dan Degree memilih <b>variabel</b>; LCV memilih <b>nilai</b>.</p>\n<p><b>c)</b> Ada c constraint biner → paling banyak 2c arc. Satu arc X<sub>k</sub>→X<sub>i</sub> bisa masuk antrian lagi paling banyak d kali (setiap kali D(X<sub>i</sub>) kehilangan nilai). Satu REVISE memeriksa d × d pasangan nilai. Total O(c · d · d²) = O(c·d³).</p>"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Alpha-beta 2 level",
+   "q": {
+    "html": "<p>Root A adalah MAX dengan tiga anak MIN: B, C, D. Nilai daun dari kiri ke kanan:</p>\n<p class=\"mono\">B: 6, 3, 9 &nbsp;|&nbsp; C: 8, 2, 7 &nbsp;|&nbsp; D: 5, 10, 4</p>\n<ol type=\"a\"><li>Hitung nilai minimax setiap node dan langkah terbaik MAX.</li>\n<li>Jalankan alpha-beta pruning dari kiri ke kanan. Tulis v, α, β di setiap node dan tandai daun yang dipangkas.</li></ol>"
+   },
+   "topic": "Minimax & α-β",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> B = min(6, 3, 9) = 3; C = min(8, 2, 7) = 2; D = min(5, 10, 4) = 4; A = max(3, 2, 4) = <b>4</b>. MAX memilih D.</p>\n<p><b>b)</b></p><ol>\n<li>A: α = −∞, β = +∞. Turun ke B dengan (α, β) yang sama.</li>\n<li>B (MIN): 6 → v = 6, β = 6; 3 → v = 3, β = 3; 9 → v = 3. Kembali v = 3. Di A: v = 3, α = 3.</li>\n<li>C (MIN) menerima α = 3, β = +∞: 8 → v = 8, β = 8; 2 → v = 2, β = 2. <b>v = 2 ≤ α = 3 → prune</b>, daun 7 tidak dievaluasi. Kembali 2. Di A: v tetap 3.</li>\n<li>D (MIN) menerima α = 3, β = +∞: 5 → v = 5, β = 5; 10 → v = 5; 4 → v = 4, β = 4. Kembali 4. Di A: v = 4, α = 4.</li></ol>\n<p>Nilai root = <b>4</b> (sama dengan minimax). Daun dievaluasi 8 dari 9; yang dipangkas: daun <b>7</b> di C.</p>"
+   },
+   "lab": {
+    "id": "minimax",
+    "preset": "mm1"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Alpha-beta 3 level (MAX–MIN–MAX)",
+   "q": {
+    "html": "<p>Root A (MAX) punya dua anak MIN: B dan C. B punya anak MAX D dan E; C punya anak MAX F dan G. Nilai daun:</p>\n<p class=\"mono\">D: 3, 8 &nbsp;|&nbsp; E: 9, 5 &nbsp;|&nbsp; F: 2, 1 &nbsp;|&nbsp; G: 4, 7</p>\n<p>Jalankan alpha-beta pruning dari kiri ke kanan. Tulis v, α, β di setiap node, tentukan nilai root, dan sebutkan daun yang dipangkas.</p>"
+   },
+   "topic": "Minimax & α-β",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<ol>\n<li>D (MAX), α = −∞, β = +∞: 3 → v = 3, α = 3; 8 → v = 8, α = 8. Kembali 8.</li>\n<li>B (MIN): v = 8, β = 8.</li>\n<li>E (MAX) menerima α = −∞, β = 8: 9 → v = 9, α = 9. <b>v = 9 ≥ β = 8 → prune</b>, daun 5 dipangkas. Kembali 9.</li>\n<li>B: v = min(8, 9) = 8. Kembali 8. Di A: v = 8, α = 8.</li>\n<li>C (MIN) menerima α = 8, β = +∞. F (MAX) menerima α = 8, β = +∞: 2 → v = 2; 1 → v = 2. Kembali 2.</li>\n<li>C: v = 2, β = 2. <b>v = 2 ≤ α = 8 → prune</b>, seluruh subpohon G (daun 4 dan 7) dipangkas.</li></ol>\n<p>Nilai root = <b>8</b>, MAX memilih B. Daun dievaluasi 5 dari 8; yang dipangkas: 5, 4, 7.</p>"
+   },
+   "lab": {
+    "id": "minimax",
+    "preset": "mm2"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Root MIN",
+   "q": {
+    "html": "<p>Root A adalah <b>MIN</b> dengan tiga anak MAX: B, C, D. Nilai daun:</p>\n<p class=\"mono\">B: 4, 7 &nbsp;|&nbsp; C: 2, 9 &nbsp;|&nbsp; D: 8, 1</p>\n<p>Jalankan alpha-beta dari kiri ke kanan dan tentukan nilai root serta daun yang dipangkas.</p>"
+   },
+   "topic": "Minimax & α-β",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<ol>\n<li>B (MAX): 4 → v = 4, α = 4; 7 → v = 7, α = 7. Kembali 7. Di A (MIN): v = 7, β = 7.</li>\n<li>C (MAX) menerima α = −∞, β = 7: 2 → v = 2, α = 2; 9 → v = 9. v ≥ β, tetapi 9 sudah anak terakhir sehingga tidak ada yang dipangkas. Kembali 9. Di A: v = min(7, 9) = 7.</li>\n<li>D (MAX) menerima α = −∞, β = 7: 8 → v = 8. <b>v = 8 ≥ β = 7 → prune</b>, daun 1 dipangkas. Kembali 8. Di A: v tetap 7.</li></ol>\n<p>Nilai root = <b>7</b>, MIN memilih B. Daun dipangkas: 1.</p>\n<p class=\"tip\">Di node MAX, pangkas jika v ≥ β. Di node MIN, pangkas jika v ≤ α.</p>"
+   },
+   "lab": {
+    "id": "minimax",
+    "preset": "mm3"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Urutan anak dan kompleksitas",
+   "q": {
+    "html": "<ol type=\"a\"><li>Mengapa alpha-beta pruning tidak mengubah hasil minimax?</li>\n<li>Sebutkan kompleksitas waktu minimax dan alpha-beta (urutan terbaik, acak, terburuk).</li>\n<li>Pada soal \"Alpha-beta 2 level\" di atas, ubah urutan anak dan daun agar pemangkasan sebanyak mungkin. Berapa daun yang dipangkas?</li></ol>"
+   },
+   "topic": "Minimax & α-β",
+   "tag": "Teori + kasus",
+   "model": {
+    "html": "<p><b>a)</b> Cabang hanya dipangkas jika sudah pasti tidak memengaruhi keputusan di atasnya: MIN di bawah MAX sudah bernilai ≤ α (MAX sudah punya pilihan yang lebih baik), atau MAX di bawah MIN sudah ≥ β. Nilai apa pun di cabang itu tidak bisa mengubah max/min di leluhurnya.</p>\n<p><b>b)</b> Minimax O(b<sup>m</sup>). Alpha-beta: urutan terbaik O(b<sup>m/2</sup>) (bisa mencari 2× lebih dalam), acak ≈ O(b<sup>3m/4</sup>), terburuk O(b<sup>m</sup>).</p>\n<p><b>c)</b> Taruh anak terbaik untuk MAX di depan (D = 4), lalu di setiap MIN taruh daun terkecil di depan: <span class=\"mono\">D: 4, 5, 10 | B: 3, 6, 9 | C: 2, 8, 7</span>. D dievaluasi penuh → α = 4. B: daun 3 ≤ α → pangkas 6 dan 9. C: daun 2 ≤ α → pangkas 8 dan 7. Daun dipangkas <b>4</b> (sebelumnya 1), nilai root tetap 4.</p>"
+   },
+   "lab": {
+    "id": "minimax",
+    "preset": "mm4"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Entailment dengan tabel kebenaran",
+   "q": {
+    "html": "<p>KB = { P ⇒ Q, Q ⇒ R, P }. Dengan model checking (tabel kebenaran), tunjukkan apakah KB ⊨ R. Lalu tunjukkan hasil yang sama dengan aturan inferensi.</p>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>Ada 2³ = 8 model. KB benar jika ketiga kalimat benar.</p><table class=\"lt\"><tr><th>P</th><th>Q</th><th>R</th><th>P⇒Q</th><th>Q⇒R</th><th>KB</th><th>R</th></tr><tr><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td><b>T</b></td><td><b>T</b></td></tr><tr><td>T</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr><tr><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td></tr><tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr><tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td></tr><tr><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr><tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td></tr><tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td></tr></table><p>Hanya model 1 yang membuat KB benar, dan di model itu R benar. Jadi <b>KB ⊨ R</b>.</p>\n<p>Inferensi: P dan P ⇒ Q → Q (Modus Ponens); Q dan Q ⇒ R → R (Modus Ponens). Jadi KB ⊢ R.</p>"
+   },
+   "lab": {
+    "id": "logika",
+    "preset": "lg1"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Forward chaining",
+   "q": {
+    "html": "<p>KB berisi Horn clause:</p><p class=\"mono\">A ∧ B ⇒ C, &nbsp; C ⇒ D, &nbsp; B ⇒ E, &nbsp; D ∧ E ⇒ F, &nbsp; A ⇒ G, &nbsp; G ∧ F ⇒ H</p><p>Fakta: A, B. Buktikan H dengan forward chaining. Tulis count setiap rule dan isi agenda di setiap langkah.</p>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>count awal = jumlah premis: [A∧B⇒C] = 2, [C⇒D] = 1, [B⇒E] = 1, [D∧E⇒F] = 2, [A⇒G] = 1, [G∧F⇒H] = 2. Agenda = [A, B].</p><table class=\"lt\"><tr><th>Proses</th><th>Perubahan count</th><th>Masuk agenda</th><th>Agenda setelahnya</th></tr><tr><td>A</td><td>A∧B⇒C = 1; A⇒G = 0</td><td>G</td><td>[B, G]</td></tr><tr><td>B</td><td>A∧B⇒C = 0; B⇒E = 0</td><td>C, E</td><td>[G, C, E]</td></tr><tr><td>G</td><td>G∧F⇒H = 1</td><td>—</td><td>[C, E]</td></tr><tr><td>C</td><td>C⇒D = 0</td><td>D</td><td>[E, D]</td></tr><tr><td>E</td><td>D∧E⇒F = 1</td><td>—</td><td>[D]</td></tr><tr><td>D</td><td>D∧E⇒F = 0</td><td>F</td><td>[F]</td></tr><tr><td>F</td><td>G∧F⇒H = 0</td><td>H</td><td>[H]</td></tr><tr><td>H</td><td>H = query</td><td>—</td><td>selesai</td></tr></table><p>H terbukti, jadi <b>KB ⊨ H</b>.</p>"
+   },
+   "lab": {
+    "id": "logika",
+    "preset": "lg2"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Terjemah FOL dan CNF (skolemisasi)",
+   "q": {
+    "html": "<p>Terjemahkan kalimat <i>\"Setiap mahasiswa memiliki dosen wali\"</i> ke FOL, lalu ubah ke CNF dengan 8 langkah. Gunakan predikat Mhs(x), Dosen(y), Wali(y, x).</p>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>FOL: <span class=\"mono\">∀x Mhs(x) ⇒ ∃y (Dosen(y) ∧ Wali(y, x))</span></p><ol>\n<li>Hapus ⇔: tidak ada.</li>\n<li>Hapus ⇒: ∀x ¬Mhs(x) ∨ ∃y (Dosen(y) ∧ Wali(y, x)).</li>\n<li>Dorong ¬ ke dalam: sudah di depan atom.</li>\n<li>Standardisasi variabel: x dan y sudah unik.</li>\n<li>Skolemisasi: ∃y berada di dalam ∀x, jadi y diganti <b>fungsi Skolem F(x)</b>: ∀x ¬Mhs(x) ∨ (Dosen(F(x)) ∧ Wali(F(x), x)).</li>\n<li>Hapus ∀: ¬Mhs(x) ∨ (Dosen(F(x)) ∧ Wali(F(x), x)).</li>\n<li>Distribusi ∨ atas ∧: (¬Mhs(x) ∨ Dosen(F(x))) ∧ (¬Mhs(x) ∨ Wali(F(x), x)).</li>\n<li>Pecah: C1 = ¬Mhs(x) ∨ Dosen(F(x)); C2 = ¬Mhs(x) ∨ Wali(F(x), x).</li></ol>\n<p class=\"tip\">Jangan pakai konstanta Skolem (misalnya A) di sini. Itu berarti semua mahasiswa punya dosen wali yang sama.</p>"
+   },
+   "lab": {
+    "id": "logika",
+    "preset": "lg3"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Resolusi refutasi FOL",
+   "q": {
+    "html": "<p>Diketahui: (1) Semua kucing adalah hewan. (2) Setiap hewan yang lapar akan makan. (3) Oyen adalah kucing dan Oyen sedang lapar.</p>\n<ol type=\"a\"><li>Terjemahkan ke FOL.</li><li>Ubah ke CNF dan tambahkan negasi query.</li><li>Buktikan dengan resolusi bahwa <b>Oyen makan</b>. Gunakan format Ci + Cj, θ = {…} → klausa baru.</li></ol>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> ∀x Kucing(x) ⇒ Hewan(x); ∀x Hewan(x) ∧ Lapar(x) ⇒ Makan(x); Kucing(Oyen) ∧ Lapar(Oyen). Query: Makan(Oyen).</p>\n<p><b>b)</b> C1: ¬Kucing(x) ∨ Hewan(x). C2: ¬Hewan(x) ∨ ¬Lapar(x) ∨ Makan(x). C3: Kucing(Oyen). C4: Lapar(Oyen). C5 (negasi query): ¬Makan(Oyen).</p>\n<p><b>c)</b></p><ol>\n<li>C5 + C2, θ = {x/Oyen} → R1: ¬Hewan(Oyen) ∨ ¬Lapar(Oyen)</li>\n<li>R1 + C4 → R2: ¬Hewan(Oyen)</li>\n<li>R2 + C1, θ = {x/Oyen} → R3: ¬Kucing(Oyen)</li>\n<li>R3 + C3 → <b>□</b> (klausa kosong)</li></ol>\n<p>Kontradiksi, jadi KB ⊨ Makan(Oyen).</p>"
+   },
+   "lab": {
+    "id": "logika",
+    "preset": "lg4"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Unifikasi",
+   "q": {
+    "html": "<p>Tentukan MGU (most general unifier) atau jelaskan mengapa gagal:</p><ol type=\"a\">\n<li>UNIFY(Suka(x, Ayah(x)), Suka(Budi, y))</li><li>UNIFY(Suka(x, x), Suka(Budi, Ani))</li><li>UNIFY(Kenal(x, Ibu(x)), Kenal(Ibu(y), y))</li></ol>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> Argumen 1: x dengan Budi → θ = {x/Budi}. Argumen 2: Ayah(x) dengan y → y/Ayah(x) = Ayah(Budi). MGU = <b>{x/Budi, y/Ayah(Budi)}</b>, hasil Suka(Budi, Ayah(Budi)).</p>\n<p><b>b)</b> x/Budi, lalu argumen 2 menjadi Budi dengan Ani: dua konstanta berbeda → <b>gagal</b>.</p>\n<p><b>c)</b> x/Ibu(y), lalu argumen 2 menjadi Ibu(Ibu(y)) dengan y. Variabel y muncul di dalam term yang akan disubstitusikan ke y → <b>gagal karena occurs check</b>.</p>"
+   },
+   "lab": {
+    "id": "logika",
+    "preset": "lg5"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Konsep logika",
+   "q": {
+    "html": "<ol type=\"a\"><li>Jelaskan perbedaan logika proposisi (PL) dan FOL, beri contoh kalimat yang sulit dinyatakan dengan PL.</li>\n<li>Apa itu Horn clause? Apakah ¬A ∨ ¬B ∨ C dan A ∨ B termasuk Horn clause?</li>\n<li>Bedakan entailment (⊨) dan inferensi (⊢), serta arti <i>sound</i> dan <i>complete</i>.</li></ol>"
+   },
+   "topic": "Logika PL & FOL",
+   "tag": "Teori",
+   "model": {
+    "html": "<p><b>a)</b> PL memandang dunia sebagai fakta yang bernilai benar/salah. FOL memandang dunia sebagai objek, relasi, dan fungsi, dengan kuantor ∀ dan ∃. \"Semua mahasiswa ITS rajin\" di PL butuh satu simbol per mahasiswa; di FOL cukup ∀x MhsITS(x) ⇒ Rajin(x).</p>\n<p><b>b)</b> Horn clause adalah disjungsi literal dengan <b>paling banyak satu literal positif</b>. ¬A ∨ ¬B ∨ C (= A ∧ B ⇒ C) adalah Horn clause. A ∨ B punya dua literal positif, jadi bukan.</p>\n<p><b>c)</b> KB ⊨ α: α benar di setiap model yang membuat KB benar (semantik). KB ⊢ α: α bisa diturunkan dengan aturan inferensi (sintaksis). <b>Sound</b>: semua yang diturunkan memang di-entail. <b>Complete</b>: semua yang di-entail bisa diturunkan. Resolusi sound dan refutation-complete.</p>"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Mamdani mesin cuci (pakaian 70, kotor 45)",
+   "q": {
+    "html": "<p>Mesin cuci menentukan putaran (rpm) dari banyak pakaian dan tingkat kekotoran, dengan fungsi keanggotaan seperti Soal 4 PPT:</p><p class=\"mono\">pakaian: sedikit = turun 40–80, banyak = naik 40–80<br>kekotoran: rendah = turun 40–50, sedang = segitiga (40, 50, 60), tinggi = naik 50–60</p><p>Output: lambat = turun 500–1200, cepat = naik 500–1200. Rule:</p><p class=\"mono\">R1 sedikit ∧ rendah · R2 sedikit ∧ sedang · R3 sedikit ∧ tinggi · R4 banyak ∧ rendah · R5 banyak ∧ sedang · R6 banyak ∧ tinggi</p><p>Konsekuen: R1, R2, R4 → lambat; R3, R5, R6 → cepat. Untuk pakaian = <b>70</b> dan kekotoran = <b>45</b>, hitung putaran dengan Mamdani dan defuzzifikasi centroid (integral dari 0 sampai 1200, seperti PPT).</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(70) = (80 − 70)/40 = 0,25; μbanyak(70) = (70 − 40)/40 = 0,75; μrendah(45) = (50 − 45)/10 = 0,5; μsedang(45) = (45 − 40)/10 = 0,5; μtinggi(45) = 0.</p>\n<p>α-predikat (AND = min): R1 = min(0,25; 0,5) = 0,25; R2 = 0,25; R3 = 0; R4 = min(0,75; 0,5) = 0,5; R5 = 0,5; R6 = 0.</p><p>Agregasi (MAX per himpunan output): lambat = max(0,25; 0,25; 0,5) = <b>0,5</b>; cepat = max(0; 0,5; 0) = <b>0,5</b>.</p>\n<p>Titik potong: lambat (1200 − z)/700 = 0,5 → t<sub>1</sub> = 850; cepat (z − 500)/700 = 0,5 → t<sub>2</sub> = 850. Kedua potongan setinggi 0,5, jadi hasil agregasi rata μ(z) = 0,5 di seluruh 0–1200.</p>\n<p>Centroid: Momen = ∫₀¹²⁰⁰ 0,5·z dz = 0,25 · 1200² = 360.000; Luas = 0,5 · 1200 = 600. z* = 360.000 / 600 = <b>600 rpm</b>.</p>\n<p class=\"tip\">Jika α kedua himpunan sama, daerahnya simetris sehingga centroid berada tepat di tengah domain.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz1"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Sugeno orde-1 (pakaian 70, kotor 45)",
+   "q": {
+    "html": "<p>Fungsi keanggotaan input dan rule sama seperti soal Mamdani di atas, tetapi output tiap rule berupa fungsi (Sugeno orde-1, p = pakaian, k = kekotoran):</p>\n<p class=\"mono\">z1 = 500, z2 = 10k + 100, z3 = 10k + 200, z4 = 5p + 2k, z5 = 5p + 4k + 100, z6 = 5p + 5k + 300</p>\n<p>Hitung putaran untuk pakaian = 70 dan kekotoran = 45.</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(70) = (80 − 70)/40 = 0,25; μbanyak(70) = (70 − 40)/40 = 0,75; μrendah(45) = (50 − 45)/10 = 0,5; μsedang(45) = (45 − 40)/10 = 0,5; μtinggi(45) = 0.</p>\n<p>α-predikat (AND = min): R1 = min(0,25; 0,5) = 0,25; R2 = 0,25; R3 = 0; R4 = min(0,75; 0,5) = 0,5; R5 = 0,5; R6 = 0.</p><p>Nilai z: z1 = 500; z2 = 550; z3 = 650; z4 = 440; z5 = 630; z6 = 875.</p>\n<p>Weighted average: z* = Σα·z / Σα = (0,25·500 + 0,25·550 + 0·650 + 0,5·440 + 0,5·630 + 0·875) / (0,25 + 0,25 + 0 + 0,5 + 0,5 + 0) = 797,5 / 1,5 = <b>531,67 rpm</b>.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz2"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Tsukamoto produksi barang",
+   "q": {
+    "html": "<p>Permintaan: turun = turun 1000–5000, naik = naik 1000–5000. Persediaan: sedikit = turun 100–600, banyak = naik 100–600. Produksi: berkurang = turun 2000–7000, bertambah = naik 2000–7000.</p>\n<p class=\"mono\">R1 turun ∧ banyak → berkurang · R2 turun ∧ sedikit → berkurang · R3 naik ∧ banyak → bertambah · R4 naik ∧ sedikit → bertambah</p>\n<p>Dengan metode Tsukamoto, berapa produksi jika permintaan = <b>3000</b> dan persediaan = <b>400</b>?</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p>Fuzzifikasi: μturun = (5000 − 3000)/4000 = 0,5; μnaik = 0,5; μsedikit = (600 − 400)/500 = 0,4; μbanyak = (400 − 100)/500 = 0,6.</p>\n<p>α dan z dari invers fungsi output (berkurang: z = 7000 − 5000α; bertambah: z = 2000 + 5000α):</p><table class=\"lt\"><tr><th>Rule</th><th>α = min</th><th>z</th></tr><tr><td>R1</td><td>min(0,5; 0,6) = 0,5</td><td>7000 − 2500 = 4500</td></tr><tr><td>R2</td><td>min(0,5; 0,4) = 0,4</td><td>7000 − 2000 = 5000</td></tr><tr><td>R3</td><td>min(0,5; 0,6) = 0,5</td><td>2000 + 2500 = 4500</td></tr><tr><td>R4</td><td>min(0,5; 0,4) = 0,4</td><td>2000 + 2000 = 4000</td></tr></table><p>z* = (0,5·4500 + 0,4·5000 + 0,5·4500 + 0,4·4000) / (0,5 + 0,4 + 0,5 + 0,4) = 8100 / 1,8 = <b>4500</b>.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz3"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Konsep fuzzy dan perbandingan metode",
+   "q": {
+    "html": "<ol type=\"a\"><li>Bedakan himpunan crisp dan fuzzy. Jika μA(x) = 0,7 dan μB(x) = 0,4, hitung A AND B, A OR B, dan NOT A.</li>\n<li>Bandingkan metode Mamdani, Sugeno, dan Tsukamoto (bentuk output dan cara defuzzifikasi).</li>\n<li>Sebutkan tiga metode defuzzifikasi selain centroid.</li></ol>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Teori",
+   "model": {
+    "html": "<p><b>a)</b> Crisp: anggota (1) atau bukan (0). Fuzzy: derajat keanggotaan μ ∈ [0, 1]. A AND B = min(0,7; 0,4) = <b>0,4</b>; A OR B = max = <b>0,7</b>; NOT A = 1 − 0,7 = <b>0,3</b>.</p><table class=\"lt\"><tr><th></th><th>Mamdani</th><th>Sugeno</th><th>Tsukamoto</th></tr><tr><td>Output rule</td><td>himpunan fuzzy</td><td>konstanta (orde-0) atau fungsi linear (orde-1)</td><td>himpunan fuzzy monoton</td></tr><tr><td>Implikasi</td><td>potong (min) setinggi α</td><td>z langsung dari konstanta/fungsi</td><td>z dari invers μ(z) = α</td></tr><tr><td>Agregasi</td><td>MAX semua daerah</td><td>—</td><td>—</td></tr><tr><td>Defuzzifikasi</td><td>centroid, bisector, MOM, SOM, LOM</td><td>rata-rata terbobot Σαz/Σα</td><td>rata-rata terbobot Σαz/Σα</td></tr><tr><td>Ciri</td><td>intuitif, komputasi berat</td><td>efisien, cocok untuk kontrol</td><td>output selalu crisp per rule</td></tr></table><p><b>c)</b> Bisector, Mean of Maximum (MOM), Smallest of Maximum (SOM), Largest of Maximum (LOM).</p>"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Mamdani: α cepat dominan (pakaian 50, kotor 58)",
+   "q": {
+    "html": "<p>Fungsi keanggotaan, himpunan output, dan rule sama seperti Soal Mamdani mesin cuci (Soal 15): pakaian sedikit = turun 40–80, banyak = naik 40–80; kekotoran rendah = turun 40–50, sedang = segitiga (40, 50, 60), tinggi = naik 50–60; putaran lambat = turun 500–1200, cepat = naik 500–1200.</p><p>Hitung putaran mesin untuk pakaian = <b>50</b> dan kekotoran = <b>58</b> dengan Mamdani dan centroid (integral).</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Varian",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(50) = (80 − 50)/40 = 0,75; μbanyak(50) = (50 − 40)/40 = 0,25; kekotoran 58: μrendah = 0; μsedang = 0,2; μtinggi = 0,8.</p><p>α-predikat (min): R1 = 0; R2 = min(0,75; 0,2) = 0,2 (lambat); R3 = min(0,75; 0,8) = 0,75 (cepat); R4 = 0; R5 = min(0,25; 0,2) = 0,2 (cepat); R6 = min(0,25; 0,8) = 0,25 (cepat).</p>\n<p>Agregasi (MAX): lambat = max(0; 0,2; 0) = <b>0,2</b>; cepat = max(0,75; 0,2; 0,25) = <b>0,75</b>.</p>\n<p>Titik potong: cepat (z − 500)/700 = 0,75 → z = 1025; lambat (1200 − z)/700 = 0,2 → z = 1060; cepat = 0,2 pada z = 640. Daerah hasil agregasi:</p><table class=\"lt\"><tr><th>Interval z</th><th>μ(z)</th><th>Luas</th><th>Momen ∫ z·μ dz</th></tr><tr><td>0 – 640</td><td>0,2</td><td>128</td><td>40.960</td></tr><tr><td>640 – 1025</td><td>(z − 500)/700</td><td>182,875</td><td>159.037,1</td></tr><tr><td>1025 – 1200</td><td>0,75</td><td>131,25</td><td>146.015,6</td></tr></table><p>Total luas = 442,125 dan total momen = 346.012,7, sehingga z* = 346.013 / 442,125 ≈ <b>782,6 rpm</b>.</p>\n<p class=\"tip\">Visualizer memakai penjumlahan diskret sehingga menampilkan ≈ 783,1. Selisih kecil itu wajar; pada ujian tulis pakai integral seperti PPT.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz4"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Mamdani: α lambat dominan (pakaian 75, kotor 42)",
+   "q": {
+    "html": "<p>Fungsi keanggotaan, himpunan output, dan rule sama seperti Soal Mamdani mesin cuci (Soal 15): pakaian sedikit = turun 40–80, banyak = naik 40–80; kekotoran rendah = turun 40–50, sedang = segitiga (40, 50, 60), tinggi = naik 50–60; putaran lambat = turun 500–1200, cepat = naik 500–1200.</p><p>Hitung putaran mesin untuk pakaian = <b>75</b> dan kekotoran = <b>42</b> dengan Mamdani dan centroid.</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Varian",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(75) = (80 − 75)/40 = 0,125; μbanyak(75) = (75 − 40)/40 = 0,875; kekotoran 42: μrendah = 0,8; μsedang = 0,2; μtinggi = 0.</p><p>α-predikat: R1 = min(0,125; 0,8) = 0,125 (lambat); R2 = min(0,125; 0,2) = 0,125 (lambat); R3 = 0; R4 = min(0,875; 0,8) = 0,8 (lambat); R5 = min(0,875; 0,2) = 0,2 (cepat); R6 = 0.</p>\n<p>Agregasi: lambat = max(0,125; 0,125; 0,8) = <b>0,8</b>; cepat = max(0; 0,2; 0) = <b>0,2</b>.</p>\n<p>Titik potong: lambat (1200 − z)/700 = 0,8 → z = 640; lambat = 0,2 → z = 1060; cepat = 0,2 pada z = 640. Daerah agregasi: 0,8 untuk 0–640; turun (1200 − z)/700 untuk 640–1060; 0,2 untuk 1060–1200.</p>\n<p>Luas per bagian: 0,8·640 = 512; ∫ (1200 − z)/700 dari 640 ke 1060 = (560² − 140²)/1400 = 210; 0,2·140 = 28. Luas total = 750. Momen total = 365.160. z* = 365.160 / 750 = <b>486,88 rpm</b>.</p>\n<p class=\"tip\">Karena α lambat jauh lebih besar, centroid bergeser ke sisi lambat (di bawah 600). Visualizer (penjumlahan diskret) menampilkan ≈ 486,4.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz5"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Sugeno orde-1 (pakaian 50, kotor 58)",
+   "q": {
+    "html": "<p>Input dan rule seperti Soal Sugeno mesin cuci (Soal 16), dengan z1 = 500, z2 = 10k + 100, z3 = 10k + 200, z4 = 5p + 2k, z5 = 5p + 4k + 100, z6 = 5p + 5k + 300. Hitung putaran untuk pakaian = <b>50</b> dan kekotoran = <b>58</b>.</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Varian",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(50) = (80 − 50)/40 = 0,75; μbanyak(50) = (50 − 40)/40 = 0,25; kekotoran 58: μrendah = 0; μsedang = 0,2; μtinggi = 0,8.</p><p>α: R1 = 0; R2 = 0,2; R3 = 0,75; R4 = 0; R5 = 0,2; R6 = 0,25.</p>\n<p>z: z1 = 500; z2 = 10·58 + 100 = 680; z3 = 780; z4 = 5·50 + 2·58 = 366; z5 = 250 + 232 + 100 = 582; z6 = 250 + 290 + 300 = 840.</p>\n<p>z* = (0,2·680 + 0,75·780 + 0,2·582 + 0,25·840) / (0,2 + 0,75 + 0,2 + 0,25) = (136 + 585 + 116,4 + 210) / 1,4 = 1047,4 / 1,4 = <b>748,14 rpm</b>.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz6"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Tsukamoto produksi (permintaan 4000, persediaan 250)",
+   "q": {
+    "html": "<p>Fungsi keanggotaan dan rule sama seperti Soal Tsukamoto produksi barang (Soal 17). Berapa produksi jika permintaan = <b>4000</b> dan persediaan = <b>250</b>?</p>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Varian",
+   "model": {
+    "html": "<p>Fuzzifikasi: μturun = (5000 − 4000)/4000 = 0,25; μnaik = 0,75; μsedikit = (600 − 250)/500 = 0,7; μbanyak = (250 − 100)/500 = 0,3.</p><table class=\"lt\"><tr><th>Rule</th><th>α = min</th><th>z</th></tr><tr><td>R1 turun ∧ banyak → berkurang</td><td>min(0,25; 0,3) = 0,25</td><td>7000 − 5000·0,25 = 5750</td></tr><tr><td>R2 turun ∧ sedikit → berkurang</td><td>min(0,25; 0,7) = 0,25</td><td>5750</td></tr><tr><td>R3 naik ∧ banyak → bertambah</td><td>min(0,75; 0,3) = 0,3</td><td>2000 + 5000·0,3 = 3500</td></tr><tr><td>R4 naik ∧ sedikit → bertambah</td><td>min(0,75; 0,7) = 0,7</td><td>2000 + 5000·0,7 = 5500</td></tr></table><p>z* = (0,25·5750 + 0,25·5750 + 0,3·3500 + 0,7·5500) / (0,25 + 0,25 + 0,3 + 0,7) = 7775 / 1,5 = <b>5183,33</b>.</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz7"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Tahap Mamdani lengkap (pakaian 65, kotor 47)",
+   "q": {
+    "html": "<p>Fungsi keanggotaan, himpunan output, dan rule sama seperti Soal Mamdani mesin cuci (Soal 15): pakaian sedikit = turun 40–80, banyak = naik 40–80; kekotoran rendah = turun 40–50, sedang = segitiga (40, 50, 60), tinggi = naik 50–60; putaran lambat = turun 500–1200, cepat = naik 500–1200.</p><ol type=\"a\"><li>Fuzzifikasi pakaian = <b>65</b> dan kekotoran = <b>47</b>.</li><li>Tentukan α-predikat tiap rule dan hasil agregasi (α lambat, α cepat).</li><li>Tentukan titik potong, bentuk daerah agregasi, lalu hitung centroid.</li></ol>"
+   },
+   "topic": "Fuzzy Logic",
+   "tag": "Varian",
+   "model": {
+    "html": "<p>Fuzzifikasi: μsedikit(65) = (80 − 65)/40 = 0,375; μbanyak(65) = (65 − 40)/40 = 0,625; kekotoran 47: μrendah = 0,3; μsedang = 0,7; μtinggi = 0.</p><p><b>b)</b> R1 = min(0,375; 0,3) = 0,3 (lambat); R2 = min(0,375; 0,7) = 0,375 (lambat); R3 = 0; R4 = min(0,625; 0,3) = 0,3 (lambat); R5 = min(0,625; 0,7) = 0,625 (cepat); R6 = 0. Agregasi: α lambat = max(0,3; 0,375; 0,3) = <b>0,375</b>; α cepat = <b>0,625</b>.</p>\n<p><b>c)</b> Titik potong: cepat (z − 500)/700 = 0,375 → z = 762,5; = 0,625 → z = 937,5. Daerah: 0,375 untuk 0–762,5; naik (z − 500)/700 untuk 762,5–937,5; 0,625 untuk 937,5–1200 (ekor lambat berada di bawahnya). Luas total = 537,5 dan momen ≈ 359.368, sehingga z* ≈ <b>668,6 rpm</b> (visualizer diskret: ≈ 668,8).</p>"
+   },
+   "lab": {
+    "id": "fuzzy",
+    "preset": "fz8"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Penjadwalan kelas dan dosen (soal latihan KKA-5 no. 2)",
+   "q": {
+    "html": "<p>You are in charge of scheduling for computer science classes that meet Mondays, Wednesdays and Fridays. There are 5 classes that meet on these days and 3 professors who will be teaching these classes. You are constrained by the fact that each professor can only teach one class at a time.</p><table class=\"lt\"><tr><th>Class</th><th>Meets</th></tr><tr><td>Class 1 – Intro to Programming</td><td>8.00 – 9.00</td></tr><tr><td>Class 2 – Intro to Artificial Intelligence</td><td>8.30 – 9.30</td></tr><tr><td>Class 3 – Natural Language Processing</td><td>9.00 – 10.00</td></tr><tr><td>Class 4 – Computer Vision</td><td>9.00 – 10.00</td></tr><tr><td>Class 5 – Machine Learning</td><td>9.30 – 10.30</td></tr></table><ul><li>Professor A is available to teach Classes 3 and 4.</li><li>Professor B is available to teach Classes 2, 3, 4, and 5.</li><li>Professor C is available to teach Classes 1, 2, 3, 4, 5.</li></ul><ol type=\"a\"><li>Formulate this problem as a CSP problem.</li><li>Solve this problem using CSP.</li></ol><p class=\"tip\">Untuk bagian b), gunakan <b>Backtracking + Forward Checking</b>. Pilih variabel dengan <b>MRV</b>, seri → <b>Degree</b>, seri → urutan C1…C5. Nilai dicoba berurutan A, B, C. Tuliskan domain tiap variabel di setiap langkah.</p>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> Variabel: X = {C1, C2, C3, C4, C5} (setiap kelas harus mendapat satu dosen). Domain berasal dari ketersediaan dosen: D(C1) = {C}; D(C2) = {B, C}; D(C3) = D(C4) = {A, B, C}; D(C5) = {B, C}. Constraint: <b>dua kelas yang jamnya beririsan tidak boleh diajar dosen yang sama</b> (binary ≠).</p><p>Pasangan yang beririsan: C1–C2 (8.30–9.00), C2–C3 dan C2–C4 (9.00–9.30), C3–C4 (9.00–10.00), C3–C5 dan C4–C5 (9.30–10.00). Total 6 constraint: C1≠C2, C2≠C3, C2≠C4, C3≠C4, C3≠C5, C4≠C5.</p><p class=\"tip\">Kelas yang hanya <i>bersentuhan</i> jamnya <b>tidak</b> beririsan: C1 selesai 9.00 sedangkan C3 dan C4 mulai 9.00; C2 selesai 9.30 sedangkan C5 mulai 9.30. Jadi tidak ada constraint di antara pasangan itu, dan dosen yang sama boleh mengajar keduanya.</p><p>Constraint graph: C1 — C2; C2 — C3, C4; C3 — C4, C5; C4 — C5. Degree awal: C2 = 3, C3 = 3, C4 = 3, C5 = 2, C1 = 1.</p><p><b>b)</b> BT + FC (angka/huruf = domain; <b>tebal</b> = sudah di-assign):</p><table class=\"lt wl\"><tr><th>Langkah</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th></tr><tr><td>Awal</td><td>C</td><td>BC</td><td>ABC</td><td>ABC</td><td>BC</td></tr><tr><td>1. C1 = C (MRV: hanya C1 yang tinggal 1 nilai) → FC: hapus C dari D(C2)</td><td><b>C</b></td><td>B</td><td>ABC</td><td>ABC</td><td>BC</td></tr><tr><td>2. C2 = B (MRV: C2 tinggal 1 nilai) → FC: hapus B dari D(C3) dan D(C4)</td><td><b>C</b></td><td><b>B</b></td><td>AC</td><td>AC</td><td>BC</td></tr><tr><td>3. C3 = A (MRV: C3, C4, C5 sama-sama sisa 2; Degree sama-sama 2 → urutan) → FC: hapus A dari D(C4)</td><td><b>C</b></td><td><b>B</b></td><td><b>A</b></td><td>C</td><td>BC</td></tr><tr><td>4. C4 = C (MRV: C4 tinggal 1 nilai) → FC: hapus C dari D(C5)</td><td><b>C</b></td><td><b>B</b></td><td><b>A</b></td><td><b>C</b></td><td>B</td></tr><tr><td>5. C5 = B</td><td><b>C</b></td><td><b>B</b></td><td><b>A</b></td><td><b>C</b></td><td><b>B</b></td></tr></table><p><b>Solusi:</b> C1 = Prof C, C2 = Prof B, C3 = Prof A, C4 = Prof C, C5 = Prof B. Tanpa backtrack.</p><p class=\"tip\">Ada <b>2 solusi</b>: yang kedua menukar C3 dan C4 (C3 = C, C4 = A). Soal hanya meminta menyelesaikan, jadi satu solusi cukup. Di C1 dan C4 dosen C sama, tetapi tidak masalah karena jam keduanya tidak beririsan.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "jd1"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Penjadwalan 6 kelas dan 3 dosen (BT + FC, MRV + Degree)",
+   "q": {
+    "html": "<p>Sebuah jurusan menjadwalkan <b>6 kelas</b> yang diajar oleh <b>3 dosen</b> pada hari Senin. Setiap dosen hanya boleh mengajar satu kelas pada satu waktu.</p><table class=\"lt\"><tr><th>Kelas</th><th>Mata kuliah</th><th>Jam</th></tr><tr><td>K1</td><td>Algoritma</td><td>8.00–9.00</td></tr><tr><td>K2</td><td>Basis Data</td><td>8.30–9.30</td></tr><tr><td>K3</td><td>Jaringan Komputer</td><td>9.00–10.00</td></tr><tr><td>K4</td><td>Sistem Operasi</td><td>9.00–10.30</td></tr><tr><td>K5</td><td>Statistika</td><td>9.30–10.30</td></tr><tr><td>K6</td><td>Pembelajaran Mesin</td><td>10.00–11.30</td></tr></table><ul><li>Dosen A dapat mengajar kelas K1, K2, K3, K5, K6.</li><li>Dosen B dapat mengajar kelas K2, K3, K4, K5, K6.</li><li>Dosen C dapat mengajar kelas K2, K4, K6.</li></ul><ol type=\"a\"><li>Modelkan sebagai CSP (X, D, C) dan gambar constraint graph-nya.</li><li>Selesaikan dengan <b>Backtracking + Forward Checking</b>. Pilih variabel dengan <b>MRV</b>, seri → <b>Degree</b>, seri → urutan K1…K6. Nilai dicoba berurutan A, B, C. Tuliskan domain setiap variabel di setiap langkah dan tandai backtrack.</li><li>Berapa banyak solusi yang ada?</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> X = {K1, …, K6}. D(K1) = {A}; D(K2) = {A, B, C}; D(K3) = {A, B}; D(K4) = {B, C}; D(K5) = {A, B}; D(K6) = {A, B, C} (dari daftar kelas yang bisa diajar tiap dosen).</p><p>Constraint: kelas yang jamnya beririsan tidak boleh sama dosennya. Pasangan beririsan: K1–K2 (8.30–9.00), K2–K3 dan K2–K4 (9.00–9.30), K3–K4 (9.00–10.00), K3–K5 dan K4–K5 (9.30–10.00), K4–K6 dan K5–K6 (10.00–10.30). Jadi 8 constraint biner ≠.</p><p class=\"tip\">K1–K3, K1–K4, K2–K5, dan K3–K6 hanya bersentuhan jamnya (misalnya K1 selesai 9.00 dan K3 mulai 9.00), jadi bukan constraint.</p><p>Degree awal: K4 = 4; K2, K3, K5 = 3; K6 = 2; K1 = 1.</p><p><b>b)</b> Domain setelah setiap langkah (<b>tebal</b> = sudah di-assign):</p><table class=\"lt wl\"><tr><th>Langkah</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th>K5</th><th>K6</th></tr><tr><td>Awal</td><td>A</td><td>ABC</td><td>AB</td><td>BC</td><td>AB</td><td>ABC</td></tr><tr><td>1. K1 = A (MRV: hanya K1 yang tinggal 1 nilai) → FC: hapus A dari D(K2)</td><td><b>A</b></td><td>BC</td><td>AB</td><td>BC</td><td>AB</td><td>ABC</td></tr><tr><td>2. K4 = B (MRV seri: K2, K3, K4, K5 sisa 2; Degree: K2 = 2, K3 = 3, K4 = 4, K5 = 3 → K4) → FC: hapus B dari D(K2), D(K3), D(K5), D(K6)</td><td><b>A</b></td><td>C</td><td>A</td><td><b>B</b></td><td>A</td><td>AC</td></tr><tr><td>3. K3 = A (MRV seri: K2, K3, K5 sisa 1; Degree: K2 = 1, K3 = 2, K5 = 2 → seri, urutan) → FC: hapus A dari D(K5) → <b>D(K5) kosong, gagal</b></td><td><b>A</b></td><td>C</td><td><b>A</b></td><td><b>B</b></td><td>∅</td><td>AC</td></tr><tr><td>Backtrack: K3 tidak punya nilai lain, jadi K4 = B dibatalkan. Domain kembali seperti setelah langkah 1</td><td><b>A</b></td><td>BC</td><td>AB</td><td>BC</td><td>AB</td><td>ABC</td></tr><tr><td>4. K4 = C (nilai berikutnya) → FC: hapus C dari D(K2) dan D(K6)</td><td><b>A</b></td><td>B</td><td>AB</td><td><b>C</b></td><td>AB</td><td>AB</td></tr><tr><td>5. K2 = B (MRV: K2 tinggal 1 nilai) → FC: hapus B dari D(K3)</td><td><b>A</b></td><td><b>B</b></td><td>A</td><td><b>C</b></td><td>AB</td><td>AB</td></tr><tr><td>6. K3 = A (MRV: K3 tinggal 1 nilai) → FC: hapus A dari D(K5)</td><td><b>A</b></td><td><b>B</b></td><td><b>A</b></td><td><b>C</b></td><td>B</td><td>AB</td></tr><tr><td>7. K5 = B (MRV: K5 tinggal 1 nilai) → FC: hapus B dari D(K6)</td><td><b>A</b></td><td><b>B</b></td><td><b>A</b></td><td><b>C</b></td><td><b>B</b></td><td>A</td></tr><tr><td>8. K6 = A</td><td><b>A</b></td><td><b>B</b></td><td><b>A</b></td><td><b>C</b></td><td><b>B</b></td><td><b>A</b></td></tr></table><p><b>Solusi:</b> K1 = A, K2 = B, K3 = A, K4 = C, K5 = B, K6 = A. Terjadi satu kegagalan (langkah 3) yang membatalkan K3 = A dan K4 = B (visualizer mencatatnya sebagai 2 backtrack).</p><p class=\"tip\">Kenapa gagal? Dengan K4 = B, K3 dan K5 sama-sama hanya bisa A, padahal K3 dan K5 saling beririsan. FC baru melihatnya setelah K3 di-assign. Kalau K4 = C dicoba lebih dulu, tidak ada masalah.</p><p><b>c)</b> Hanya <b>1 solusi</b>. Karena K1 harus A, maka K2 ∈ {B, C}. K4 = B membuat K3 dan K5 bentrok (K3, K5 ∈ {A}), sehingga K4 = C, K2 = B, K3 = A, K5 = B, K6 = A.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "jd2"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Apakah jadwal ini bisa dibuat? (AC-3 vs BT + FC)",
+   "q": {
+    "html": "<p>Lima kelas dijadwalkan pada hari Selasa. Tiap dosen hanya boleh mengajar satu kelas pada satu waktu.</p><table class=\"lt\"><tr><th>Kelas</th><th>Mata kuliah</th><th>Jam</th></tr><tr><td>K1</td><td>Pemrograman Web</td><td>8.00–9.30</td></tr><tr><td>K2</td><td>Struktur Data</td><td>9.00–10.30</td></tr><tr><td>K3</td><td>Matematika Diskrit</td><td>9.00–10.00</td></tr><tr><td>K4</td><td>Pemrograman Mobile</td><td>10.30–12.00</td></tr><tr><td>K5</td><td>Keamanan Siber</td><td>11.00–12.00</td></tr></table><ul><li>Dosen A dapat mengajar kelas K1, K2, K3, K4.</li><li>Dosen B dapat mengajar kelas K1, K2, K3, K4, K5.</li><li>Dosen C dapat mengajar kelas K4, K5.</li></ul><ol type=\"a\"><li>Modelkan sebagai CSP dan gambar constraint graph-nya.</li><li>Jalankan <b>AC-3</b> (antrian awal berisi semua arc). Apakah AC-3 menemukan masalah?</li><li>Jalankan <b>Backtracking + Forward Checking</b> (MRV, Degree, urutan K1…K5, nilai A, B, C). Apakah jadwal ini mungkin dibuat?</li><li>Perubahan kecil apa pada ketersediaan dosen yang membuat jadwal bisa dibuat?</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> X = {K1, …, K5}; D(K1) = D(K2) = D(K3) = {A, B}; D(K4) = {A, B, C}; D(K5) = {B, C}. Constraint ≠ untuk jam yang beririsan: K1–K2 dan K1–K3 (9.00–9.30), K2–K3 (9.00–10.00), K4–K5 (11.00–12.00). K2 selesai 10.30, tepat saat K4 mulai, jadi K2–K4 bukan constraint. Graph punya satu segitiga (K1, K2, K3) dan satu sisi terpisah (K4–K5).</p><p><b>b)</b> AC-3 memproses 8 arc: K1→K2, K1→K3, K2→K1, K2→K3, K3→K1, K3→K2, K4→K5, K5→K4. <b>Tidak ada yang dihapus.</b> Setiap nilai punya pasangan. Contoh: untuk K1 = A ada K2 = B, dan untuk K1 = B ada K2 = A. Jadi AC-3 <b>tidak menemukan masalah</b>, padahal ketiga kelas K1, K2, K3 saling beririsan dan hanya ada 2 dosen (A, B) yang bisa mengajarnya.</p><p class=\"tip\">AC-3 hanya memeriksa <i>pasangan</i> variabel (arc consistency). Tiga variabel yang harus berbeda semua dengan 2 nilai tidak bisa dideteksi oleh pemeriksaan berpasangan. Ini contoh bahwa konsisten arc ≠ ada solusi.</p><p><b>c)</b> BT + FC:</p><table class=\"lt wl\"><tr><th>Langkah</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th>K5</th></tr><tr><td>Awal</td><td>AB</td><td>AB</td><td>AB</td><td>ABC</td><td>BC</td></tr><tr><td>1. K1 = A (MRV seri: K1, K2, K3, K5 sisa 2; Degree: K1 = 2, K2 = 2, K3 = 2, K5 = 1 → urutan) → FC: hapus A dari D(K2), D(K3)</td><td><b>A</b></td><td>B</td><td>B</td><td>ABC</td><td>BC</td></tr><tr><td>2. K2 = B (MRV: K2, K3 sisa 1; Degree sama-sama 1 → urutan) → FC: hapus B dari D(K3) → <b>D(K3) kosong, gagal</b></td><td><b>A</b></td><td><b>B</b></td><td>∅</td><td>ABC</td><td>BC</td></tr><tr><td>Backtrack: K2 tidak punya nilai lain, jadi K1 = A dibatalkan</td><td>AB</td><td>AB</td><td>AB</td><td>ABC</td><td>BC</td></tr><tr><td>3. K1 = B → FC: hapus B dari D(K2), D(K3)</td><td><b>B</b></td><td>A</td><td>A</td><td>ABC</td><td>BC</td></tr><tr><td>4. K2 = A → FC: hapus A dari D(K3) → <b>D(K3) kosong, gagal</b></td><td><b>B</b></td><td><b>A</b></td><td>∅</td><td>ABC</td><td>BC</td></tr></table><p>Kedua nilai K1 gagal, jadi <b>tidak ada solusi</b>. Kegagalan terjadi di K3 pada kedua cabang.</p><p><b>d)</b> K1, K2, K3 saling beririsan sehingga membutuhkan 3 dosen berbeda, tetapi hanya A dan B yang tersedia. Cukup tambahkan Dosen C ke salah satu dari K1, K2, K3 (misalnya C juga bisa mengajar K3: D(K3) = {A, B, C}) dan jadwal bisa dibuat, misalnya K1 = A, K2 = B, K3 = C, K4 = A, K5 = B.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "jd3"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "Penjadwalan ruang kuliah dengan constraint sama-dengan",
+   "q": {
+    "html": "<p>Lima kuliah dijadwalkan pada satu hari di <b>3 ruang</b>: R1, R2, R3. Dua kuliah yang jamnya beririsan tidak boleh memakai ruang yang sama. Karena kapasitas dan peralatan, tiap kuliah hanya cocok dengan ruang tertentu. Selain itu, kuliah <b>M1 dan M4 harus memakai ruang yang sama</b> (peralatan khusus yang sama).</p><table class=\"lt\"><tr><th>Kuliah</th><th>Mata kuliah</th><th>Jam</th><th>Ruang yang cocok</th></tr><tr><td>M1</td><td>Pemrograman</td><td>8.00–10.00</td><td>R1, R3</td></tr><tr><td>M2</td><td>Basis Data</td><td>9.00–11.00</td><td>R1, R2</td></tr><tr><td>M3</td><td>Jaringan Komputer</td><td>10.00–12.00</td><td>R1, R2, R3</td></tr><tr><td>M4</td><td>Kecerdasan Buatan</td><td>10.30–12.30</td><td>R2, R3</td></tr><tr><td>M5</td><td>Praktikum Jaringan</td><td>11.00–13.00</td><td>R2, R3</td></tr></table><ol type=\"a\"><li>Modelkan sebagai CSP (X, D, C). Sebutkan jenis tiap constraint dan gambar constraint graph-nya.</li><li>Selesaikan dengan <b>Backtracking + Forward Checking</b>. Pilih variabel dengan <b>MRV</b>, seri → <b>Degree</b>, seri → urutan M1…M5. Nilai dicoba berurutan R1, R2, R3. Tuliskan domain tiap langkah.</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> X = {M1, …, M5}. D(M1) = {R1, R3}; D(M2) = {R1, R2}; D(M3) = {R1, R2, R3}; D(M4) = {R2, R3}; D(M5) = {R2, R3}. Pembatasan ruang di tabel adalah constraint <b>unary</b> (sudah dimasukkan ke domain).</p><p>Constraint <b>binary ≠</b> untuk jam yang beririsan: M1–M2 (9.00–10.00), M2–M3 (10.00–11.00), M2–M4 (10.30–11.00), M3–M4 (10.30–12.00), M3–M5 dan M4–M5 (11.00–12.00). M1–M3 hanya bersentuhan di jam 10.00, dan M1–M4 sama sekali tidak beririsan.</p><p>Constraint <b>binary =</b>: M1 = M4. Totalnya 7 constraint biner (6 bertipe ≠ dan 1 bertipe =). Degree awal: M4 = 4; M2 = M3 = 3; M1 = M5 = 2.</p><p><b>b)</b> Angka di tabel = nomor ruang (13 = {R1, R3}); <b>tebal</b> = sudah di-assign:</p><table class=\"lt wl\"><tr><th>Langkah</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th></tr><tr><td>Awal</td><td>13</td><td>12</td><td>123</td><td>23</td><td>23</td></tr><tr><td>1. M4 = R2 (MRV seri: M1, M2, M4, M5 sisa 2; Degree: M1 = 2, M2 = 3, M4 = 4, M5 = 2 → M4) → FC: hapus R2 dari D(M2), D(M3), D(M5); M1 harus sama dengan M4 sehingga D(M1) = {R2} ∩ {R1, R3} = ∅ → <b>gagal</b></td><td>∅</td><td>1</td><td>13</td><td><b>2</b></td><td>3</td></tr><tr><td>Backtrack: M4 = R2 dibatalkan. Domain kembali ke awal</td><td>13</td><td>12</td><td>123</td><td>23</td><td>23</td></tr><tr><td>2. M4 = R3 (nilai berikutnya) → FC: hapus R3 dari D(M3), D(M5); D(M1) = {R3}</td><td>3</td><td>12</td><td>12</td><td><b>3</b></td><td>2</td></tr><tr><td>3. M1 = R3 (MRV seri: M1 dan M5 sisa 1; Degree sama-sama 1 → urutan) → FC: tidak ada perubahan</td><td><b>3</b></td><td>12</td><td>12</td><td><b>3</b></td><td>2</td></tr><tr><td>4. M5 = R2 (MRV: M5 tinggal 1 nilai) → FC: hapus R2 dari D(M3)</td><td><b>3</b></td><td>12</td><td>1</td><td><b>3</b></td><td><b>2</b></td></tr><tr><td>5. M3 = R1 (MRV: M3 tinggal 1 nilai) → FC: hapus R1 dari D(M2)</td><td><b>3</b></td><td>2</td><td><b>1</b></td><td><b>3</b></td><td><b>2</b></td></tr><tr><td>6. M2 = R2</td><td><b>3</b></td><td><b>2</b></td><td><b>1</b></td><td><b>3</b></td><td><b>2</b></td></tr></table><p><b>Solusi:</b> M1 = R3, M2 = R2, M3 = R1, M4 = R3, M5 = R2. Ini satu-satunya solusi.</p><p class=\"tip\">Pada FC, constraint sama-dengan juga disebarkan: begitu M4 = R2, domain M1 dipersempit menjadi {R2}. Karena R2 tidak ada di D(M1), kegagalan langsung terlihat tanpa mencoba variabel lain.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "jd4"
+   }
+  },
+  {
+   "type": "essay",
+   "title": "AC-3 pada penjadwalan kelas",
+   "q": {
+    "html": "<p>Gunakan jadwal kelas pada <b>Soal 24</b> (5 kelas, Prof A, B, C).</p><ol type=\"a\"><li>Jalankan <b>AC-3</b> dengan antrian awal berurutan C1→C2, C2→C1, C2→C3, C2→C4, C3→C2, C3→C4, C3→C5, C4→C2, C4→C3, C4→C5, C5→C3, C5→C4. Tuliskan arc yang menghapus nilai dan domain akhirnya. Apakah AC-3 saja sudah cukup menemukan jadwal?</li><li>Prof B tiba-tiba tidak bisa mengajar sama sekali (hapus B dari semua domain). Jalankan AC-3 lagi. Apa yang terjadi?</li></ol>"
+   },
+   "topic": "CSP",
+   "tag": "Studi kasus",
+   "model": {
+    "html": "<p><b>a)</b> Domain awal: C1 = {C}; C2 = {B, C}; C3 = C4 = {A, B, C}; C5 = {B, C}. Arc diproses dari antrian (arc baru ditambahkan di akhir hanya jika belum ada di antrian):</p><table class=\"lt wl\"><tr><th>Arc diproses</th><th>Hasil</th><th>Domain sesudahnya</th></tr><tr><td>1. C1→C2</td><td>konsisten</td><td>tetap</td></tr><tr><td>2. C2→C1</td><td>hapus C dari D(C2)</td><td>C1: C · C2: B · C3: ABC · C4: ABC · C5: BC</td></tr><tr><td>3. C2→C3</td><td>konsisten</td><td>tetap</td></tr><tr><td>4. C2→C4</td><td>konsisten</td><td>tetap</td></tr><tr><td>5. C3→C2</td><td>hapus B dari D(C3)</td><td>C1: C · C2: B · C3: AC · C4: ABC · C5: BC</td></tr><tr><td>6. C3→C4</td><td>konsisten</td><td>tetap</td></tr><tr><td>7. C3→C5</td><td>konsisten</td><td>tetap</td></tr><tr><td>8. C4→C2</td><td>hapus B dari D(C4)</td><td>C1: C · C2: B · C3: AC · C4: AC · C5: BC</td></tr><tr><td>9. C4→C3</td><td>konsisten</td><td>tetap</td></tr><tr><td>10. C4→C5</td><td>konsisten</td><td>tetap</td></tr><tr><td>11. C5→C3</td><td>konsisten</td><td>tetap</td></tr><tr><td>12. C5→C4</td><td>konsisten</td><td>tetap</td></tr><tr><td>13. C3→C4</td><td>konsisten</td><td>tetap</td></tr></table><p>Domain akhir: C1 = {C}, C2 = {B}, C3 = {A, C}, C4 = {A, C}, C5 = {B, C}. Hanya 3 arc yang menghapus nilai (C2→C1, C3→C2, C4→C2). Setelah revisi, arc C3→C4 diperiksa ulang karena D(C4) berubah, dan hasilnya tetap konsisten.</p><p class=\"tip\">AC-3 <b>belum menghasilkan jadwal</b>: C3, C4, dan C5 masih punya lebih dari 1 nilai. Salah satu sebabnya C5 = C kelihatan mungkin secara berpasangan, padahal kalau C5 = C maka C3 dan C4 harus A semua, yang tidak boleh (C3 ≠ C4). AC-3 tidak melihat konflik tiga arah ini. Jadi tetap perlu backtracking (lanjutkan seperti Soal 24).</p><p><b>b)</b> Domain: C1 = {C}; C2 = {C}; C3 = C4 = {A, C}; C5 = {C}. Arc pertama C1→C2: nilai C di D(C1) tidak punya pasangan di D(C2) = {C} (karena harus berbeda), jadi C dihapus dan <b>D(C1) kosong</b>. AC-3 langsung berhenti: <b>tidak ada jadwal yang mungkin</b>. Penyebabnya: C1 dan C2 saling beririsan, tetapi hanya Prof C yang bisa mengajar keduanya.</p><p class=\"tip\">Bandingkan dengan Soal 26: di sana AC-3 gagal mendeteksi ketidakmungkinan, di sini AC-3 langsung mendeteksinya. Domain kosong adalah satu-satunya tanda kegagalan yang dilihat AC-3.</p>"
+   },
+   "lab": {
+    "id": "csp",
+    "preset": "jd5a"
+   }
+  }
+ ],
+ "seed": "#ff2e7e",
+ "short": "EAS"
+}

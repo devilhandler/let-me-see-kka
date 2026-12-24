@@ -1,3 +1,7 @@
-.vercel
-node_modules
+node_modules/
 .DS_Store
+__pycache__/
+*.pyc
+.vercel/
+_repo.zip
+# public/index.html DIBIARKAN ter-commit agar Vercel tidak perlu build (outputDirectory: public)

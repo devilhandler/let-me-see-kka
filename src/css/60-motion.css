@@ -1,0 +1,49 @@
+/* ── Gerak yang tidak melekat pada satu komponen ── */
+.fly{position:fixed;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform}.fly .cover{position:static!important;scale:none!important}
+.ghost{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--c2);pointer-events:none;overflow:hidden}
+
+/* tombol yang ditekan melebar, tetangganya memberi tempat */
+.key{flex:1 1 0;min-width:0;transition:flex-grow var(--spatial-fast),border-radius var(--spatial-fast),background-color var(--effects-fast),opacity var(--effects-fast)}
+.key.main{flex:2.6 1 0;white-space:nowrap}
+.keys:has(.main[data-press])>.key{flex-grow:.78}.keys>.key.main[data-press]{flex-grow:3.05}
+.keys>.key[data-press]:not(.main){flex-grow:1.45}.keys:has(.key[data-press]:not(.main))>.main{flex-grow:2.2}
+.seg button,.bigs button{flex:1 1 0;min-width:0;transition:flex-grow var(--spatial-fast),border-radius var(--spatial-fast),background-color var(--effects-fast),color var(--effects-fast)}
+.seg button[data-press],.bigs button[data-press]{flex-grow:1.18}
+.seg.icons button,.pbar .seg button{flex:none;transition:padding var(--spatial-fast),border-radius var(--spatial-fast),background-color var(--effects-fast),color var(--effects-fast)}
+.pair{width:114px}.pair>*{width:auto;flex:1 1 0;transition:flex-grow var(--spatial-fast),border-radius var(--spatial-fast),background-color var(--effects-fast)}.pair>[data-press]{flex-grow:1.35;border-radius:var(--r-m)!important}
+.ib,.btn,.chip,.opt,.fab,.go{transition:border-radius var(--spatial-fast),background-color var(--effects-fast),color var(--effects-fast),opacity var(--effects-fast)}
+.row[data-press],.group>.row[data-press]{border-radius:var(--r-xl)}
+
+/* label tombol utama berganti: ikon meletup kecil, tulisan memudar */
+.key.swap>.i{animation:pop-in var(--spatial-fast)}.key.swap>span,.key.swap>kbd{animation:fade var(--effects-slow)}
+@keyframes pop-in{from{scale:.6;opacity:0}}
+/* ikon navigasi yang baru aktif */
+.ind .f{scale:.7;transition:scale var(--spatial-fast),opacity var(--effects-fast)}#nav a[aria-current] .f{scale:1}
+
+/* permukaan besar bergerak tanpa memantul */
+.sheet{animation:rise var(--spatial-pane)}
+@keyframes rise{from{translate:0 100%}}
+/* muncul dari 95%, seperti popup Material */
+@keyframes pop{from{scale:.95;opacity:0}}@keyframes menu{from{scale:.92;opacity:0}}
+/* batang di halaman hasil tumbuh dari nol */
+.res .barline i{animation:grow var(--spatial-slow) both}@keyframes grow{from{width:0}}
+/* isi panel samping berganti */
+.p-side>.q-scroll,.p-side>.mod{animation:fade var(--effects)}
+@media(min-width:840px){
+  .sheet{animation:pop var(--spatial-fast)}dialog.menu .sheet{animation:menu var(--spatial-fast)}
+  #top{transition:grid-template-columns var(--spatial-pane)}#app{transition:grid-template-columns var(--spatial-pane),padding var(--spatial-pane)}
+  .p-ctl .keys{width:372px}.key.main{min-width:0;flex:3.3 1 0}.keys:has(.main[data-press])>.key{flex-grow:.8}.keys>.key.main[data-press]{flex-grow:3.8}.keys:has(.key[data-press]:not(.main))>.main{flex-grow:2.9}.keys>.key[data-press]:not(.main){flex-grow:1.4}
+  #lab .keys{width:372px}.pair:has(>[data-act=p-list]){width:56px}
+  #player{animation:fade var(--effects-slow)}
+  .lib a[data-live] .art{clip-path:var(--shape-cookie9);border-radius:0}
+  @container soal (max-width:640px){.p-ctl .keys{width:290px}}
+}
+@media(max-width:839px){#player{animation:none}}
+[data-motion=reduced] .sheet,[data-motion=reduced] dialog.menu .sheet{animation:fade 120ms}
+.fly-box{position:fixed;inset:0;z-index:70;pointer-events:none}.fly-box[data-in]{z-index:8}
+.leaving{position:fixed;z-index:6;overflow:hidden;background:var(--bg);pointer-events:none}
+[data-flip] :is(.row,.group,.card){overflow:visible!important}[data-flip] .art{position:relative;z-index:1}
+@media(min-width:840px){.leaving{container:isi/inline-size}.leaving>*{max-width:1480px;margin-left:auto;margin-right:auto}.leaving .bar{display:none}}
+[data-growing] #app,[data-growing] #mini{visibility:visible!important}
+.mini.still{animation:none!important}
+@media(max-width:839px){.mini,.mini *{touch-action:none}}

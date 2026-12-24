@@ -1,0 +1,17 @@
+{
+  "name": "lmsx",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Let Me See: X. Template situs belajar (kuis, modul, lab) bergaya Material 3 Expressive. Salin folder ini untuk mata kuliah baru.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node dev.mjs",
+    "app": "node dev.mjs --app",
+    "build": "node build.mjs",
+    "validate": "node tools/validate.mjs",
+    "icons": "node tools/icons.mjs",
+    "import:sisop": "python3 tools/import-sisop.py",
+    "import:kka": "python3 tools/import-kka.py"
+  }
+}

@@ -1,19 +1,16 @@
 # Let Me See: KKA
 
-Visualisasi interaktif untuk EAS Konsep Kecerdasan Artifisial: CSP, Minimax dan Alpha-Beta, Logika PL dan FOL, Fuzzy (Mamdani, Sugeno, Tsukamoto).
+Situs belajar Konsep Kecerdasan Artifisial: latihan soal EAS dan visualizer CSP, Minimax, Logika, serta Fuzzy. Memakai LMSX v2.
 
-- Mode **Definisi soal**: tulis soal singkat, algoritma berjalan langkah demi langkah.
-- Mode **Kode Python / Kode C**: tulis kode sendiri dengan fungsi `viz_*`. Baris yang sedang berjalan disorot di editor.
-- Contoh dari PPT asistensi (crossword, alpha-beta, resolusi Andi, mesin cuci) tersedia di menu Contoh.
+```bash
+npm run dev        # http://localhost:5173, bangun ulang otomatis; alamat untuk HP ikut ditampilkan
+npm run app        # http://localhost:5174, untuk mencoba versi aplikasi dan offline
+npm run validate   # periksa soal
+npm run build      # hasilnya di public/
+```
 
-## Struktur
-- `index.html`: seluruh aplikasi (satu file).
-- `jscpp.js`: interpreter C (dimuat hanya saat mode C dipakai).
-- `docs/`: cheat sheet A4 bolak-balik.
-
-Mode Python memuat Pyodide dari CDN jsDelivr (sekitar 10 MB, hanya saat pertama dipakai), jadi butuh internet.
-
-## Deploy ke Vercel
-Import repo ini di Vercel, Framework Preset: **Other**, tanpa build command, output directory dibiarkan kosong (root). Situs ini statis.
+- Soal: `content/quizzes/*.json` (format di `docs/CONTENT-SCHEMA.md`). Pengaturan: `lms.config.mjs`. PDF: `public/modul/`.
+- Deploy: Vercel membangun sendiri lewat `vercel.json` setiap ada push ke GitHub.
+- Versi lama tersimpan di `_arsip-lama/` dan di riwayat Git.
 
 © 2026 Simon. All rights reserved.

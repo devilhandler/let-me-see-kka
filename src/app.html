@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="{{BG}}">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="{{APP}}">
+<title>{{TITLE}}</title>
+{{BOOT}}
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#isi">Langsung ke isi</a>
+<header id="top"></header>
+<div id="app">
+  <nav id="nav" aria-label="Navigasi utama"></nav>
+  <main id="isi" tabindex="-1"></main>
+</div>
+<div id="mini"></div>
+<section id="player" aria-label="Pemutar soal" hidden></section>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script>{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>
